@@ -37,6 +37,7 @@ SUPPORTED_METHODS: tuple[str, ...] = (
     "group_int2",
     "group_nf2",
     "kivi_2bit",
+    "hadamard_1d_nf2_dualaxis",
     "chargedbits_v0",
     "chargedbits_v2_pertoken",
     "chargedbits_v2_dualaxis",
@@ -49,6 +50,7 @@ _METHOD_GROUP_SIZE: dict[str, int] = {
     "group_int2": 32,
     "group_nf2": 32,
     "kivi_2bit": 64,
+    "hadamard_1d_nf2_dualaxis": 64,
     "chargedbits_v0": 64,
     "chargedbits_v2_pertoken": 64,
     "chargedbits_v2_dualaxis": 64,
@@ -60,6 +62,7 @@ _KV_AXES: dict[str, tuple[AxisType, AxisType]] = {
     "group_int2": ("per_token", "per_token"),
     "group_nf2": ("per_token", "per_token"),
     "kivi_2bit": ("per_channel", "per_token"),
+    "hadamard_1d_nf2_dualaxis": ("per_channel", "per_token"),
     "chargedbits_v0": ("per_token", "per_token"),
     "chargedbits_v2_pertoken": ("per_token", "per_token"),
     "chargedbits_v2_dualaxis": ("per_channel", "per_token"),
@@ -527,6 +530,52 @@ def _unpack_chargedbits_v0(
     return rec_perm[:, assets.inv_perm64]
 
 
+def _pack_hadamard_1d_nf2(
+    blocks: torch.Tensor,
+    assets: _DeviceAssets,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Controlled QuaRot/SpinQuant-style ablation at exact 2.500 bpw:
+    IDENTICAL to ChargedBits-v2 (Dual-Axis, centering mu, M_64 Hadamard mixing, 2-step
+    alternating W.proj scale xi) EXCEPT replacing 4D Hurwitz-256 lattice quantization with
+    1D optimal Gaussian Lloyd-Max (4 scalar levels = 2 bits/coord, packed 4 codes/byte).
+    """
+    mu_fp16 = blocks.mean(dim=1, keepdim=True).clamp(-_FP16_MAX, _FP16_MAX).to(torch.float16)
+    centered = blocks - mu_fp16.float()
+    z = centered @ assets.m_had_t
+
+    rms = _safe_rms(z)
+    is_zero_var = rms < 1e-7
+    xi = torch.where(is_zero_var, torch.ones_like(rms), rms.clamp(min=1e-8))
+
+    levels = assets.lloyd_1d.view(1, 1, 4)
+    idx = torch.zeros_like(z, dtype=torch.int64)
+    xi_raw = torch.zeros_like(rms)
+    for _ in range(2):
+        zn = z / xi
+        idx = torch.argmin((zn.unsqueeze(-1) - levels).abs(), dim=-1)
+        c_hat = assets.lloyd_1d[idx]
+        denom = (c_hat * c_hat).sum(dim=1, keepdim=True) + 1e-12
+        xi_raw = (z * c_hat).sum(dim=1, keepdim=True) / denom
+        xi = torch.where(is_zero_var, torch.ones_like(xi_raw), xi_raw.clamp(min=1e-8))
+
+    xi_final = torch.where(is_zero_var, torch.zeros_like(xi_raw), xi_raw)
+    xi_fp16 = xi_final.clamp(-_FP16_MAX, _FP16_MAX).to(torch.float16)
+    meta_fp16 = torch.cat([mu_fp16, xi_fp16], dim=1).contiguous()
+    return _pack_2bit(idx), meta_fp16
+
+
+def _unpack_hadamard_1d_nf2(
+    codes_u8: torch.Tensor,
+    meta_fp16: torch.Tensor,
+    assets: _DeviceAssets,
+) -> torch.Tensor:
+    idx = _unpack_2bit(codes_u8).long()
+    c_hat = assets.lloyd_1d[idx]
+    mu_f = meta_fp16[:, 0:1].float()
+    xi_f = meta_fp16[:, 1:2].float()
+    return (c_hat * xi_f) @ assets.m_had + mu_f
+
+
 def _pack_chargedbits_v2(
     blocks: torch.Tensor,
     assets: _DeviceAssets,
@@ -620,6 +669,9 @@ def pack_tensor(x: torch.Tensor, method: str, axis: AxisType) -> PackedTensor:
         codes_u8, meta_fp16 = _pack_group_nf2(blocks, assets)
     elif method == "kivi_2bit":
         codes_u8, meta_fp16 = _pack_kivi_2bit(blocks)
+    elif method == "hadamard_1d_nf2_dualaxis":
+        assets = _get_device_assets(x.device)
+        codes_u8, meta_fp16 = _pack_hadamard_1d_nf2(blocks, assets)
     elif method == "chargedbits_v0":
         assets = _get_device_assets(x.device)
         codes_u8, meta_fp16 = _pack_chargedbits_v0(blocks, assets)
@@ -659,6 +711,9 @@ def unpack_tensor(packed: PackedTensor, out_dtype: torch.dtype = torch.float16) 
         blocks = _unpack_group_nf2(packed.codes_u8, packed.meta_fp16, assets)
     elif method == "kivi_2bit":
         blocks = _unpack_kivi_2bit(packed.codes_u8, packed.meta_fp16)
+    elif method == "hadamard_1d_nf2_dualaxis":
+        assets = _get_device_assets(device)
+        blocks = _unpack_hadamard_1d_nf2(packed.codes_u8, packed.meta_fp16, assets)
     elif method == "chargedbits_v0":
         assets = _get_device_assets(device)
         blocks = _unpack_chargedbits_v0(packed.codes_u8, packed.meta_fp16, assets)

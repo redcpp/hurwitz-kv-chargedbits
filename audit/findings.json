@@ -1,0 +1,83 @@
+[
+  {
+    "id": "A01",
+    "severity": "major",
+    "status": "closed",
+    "vector": "Vector 3 — Experimental Fairness (Suite 3: Side-by-Side Generation)",
+    "location": "src/qwen_kv_chargedbits/benchmarks.py",
+    "summary": "Short non-64-aligned prompts under post_return_flush generate Token 0 from FP16 prefill, hold the trailing <64 prompt tokens in FP16 residual, yield effective_total_bpw > 2.500 on short sequences, and truncated Prompt 2 at 64 tokens.",
+    "resolution": "Increased Suite 3 default max_new_tokens to 192, added explicit methodology_disclosure block in JSON and README.md clarifying KIVI Alg. 1 streaming semantics and short-sequence effective_total_bpw vs exact 2.500 bpw long-context caching."
+  },
+  {
+    "id": "A02",
+    "severity": "major",
+    "status": "closed",
+    "vector": "Vector 3 — Ablation Completeness",
+    "location": "src/qwen_kv_chargedbits/benchmarks.py",
+    "summary": "chargedbits_v2_pure_hurwitz beat chargedbits_v2_dualaxis on WikiText-2 Track B for Qwen2.5-0.5B and 1.5B but was omitted from Suites 2 and 3.",
+    "resolution": "Added chargedbits_v2_pure_hurwitz across all 3 suites and all models; explicitly reported its 0.5B/1.5B PPL advantage and 15/15 (100%) 3B retrieval score in README.md and ADR-0001."
+  },
+  {
+    "id": "A03",
+    "severity": "major",
+    "status": "closed",
+    "vector": "Vector 1 — Physical Memory Integrity & Graph Auditor Coverage",
+    "location": "src/qwen_kv_chargedbits/kv_cache.py",
+    "summary": "On B=1, H=1 (MQA), slicing k_residual with .contiguous() retained oversized untyped_storage() (did not affect audited Qwen2.5 H=2 runs), and inspect_live_tensors() did not catch injected np.ndarray/bytes or untyped_storage() aliasing.",
+    "resolution": "Replaced .contiguous() with .clone() on residual tail slicing, hardened inspect_live_tensors() to check untyped_storage().nbytes() == numel()*element_size() and block np.ndarray/bytes/bytearray/memoryview/array.array, and added regression tests catching 8/8 injection attacks."
+  },
+  {
+    "id": "A04",
+    "severity": "major",
+    "status": "closed",
+    "vector": "Vector 3 — WikiText-2 Cold-Start Chunk 0 & Track A (R=0) Transparency",
+    "location": "src/qwen_kv_chargedbits/benchmarks.py",
+    "summary": "Track B includes cold-start Chunk 0 (6.26% of tokens) evaluated in FP16 before any cached chunks exist, while Track A (R=0 per-token) collapses across all 2-bit methods on Qwen2.5.",
+    "resolution": "Added dedicated compressed_chunks_only (chunks 1..15) PPL, delta-PPL, KL, and top-1 metrics in JSON and README.md, and explicitly documented Track A (R=0) collapse demonstrating that both Dual-Axis and R=64 streaming are required at 2.500 bpw."
+  },
+  {
+    "id": "A05",
+    "severity": "minor",
+    "status": "closed",
+    "vector": "Vectors 1 & 2 — Static O(1) Constants & Dual SHA-256 Disclosure",
+    "location": "src/qwen_kv_chargedbits/benchmarks.py",
+    "summary": "Read-only O(1) per-device lookup tables (20,992 B fundamental / 52,816 B all cached method assets) and the distinction between .npy file SHA-256 and raw float64 buffer SHA-256 were not logged in JSON.",
+    "resolution": "Added static_o1_constants_bytes breakdown and both hurwitz_4d_vq_npy_file_sha256 and hurwitz_4d_vq_256x4_f64 digests to environment metadata and README.md."
+  },
+  {
+    "id": "A06",
+    "severity": "minor",
+    "status": "closed",
+    "vector": "Vector 3 — group_int2 Collapse Attribution",
+    "location": "src/qwen_kv_chargedbits/quantizers.py",
+    "summary": "group_int2 is bug-free but its extreme collapse comes from zero-less symmetric 4-level absmax ({-a, -a/3, +a/3, +a}) inflating Key norms in biased Qwen2.5 layers.",
+    "resolution": "Explicitly labeled group_int2 as zero-less symmetric 4-level absmax in README.md and ADR-0001 and anchored headline comparisons on kivi_2bit and group_nf2."
+  },
+  {
+    "id": "A07",
+    "severity": "minor",
+    "status": "closed",
+    "vector": "Vector 5 — Mathematical Attribution Precision & Repo Metadata",
+    "location": "docs/decisions/0001-supersede-chargedbits-v2-hurwitz4d.md, README.md",
+    "summary": "ADR-0001 cited in-sample 4D VQ MSE (0.09604 vs 0.11794), did not clarify W.proj as a shape-gain VQ analogy or Hadamard M_64 production choice, README.md was empty, and git_commit was null.",
+    "resolution": "Updated ADR-0001 with out-of-sample 1M-draw MSE (0.09721 vs analytical 1D 0.11748 = -17.25%; pure Hurwitz 0.10497 = -10.6%), clarified analogies and Hadamard M_64, populated README.md, and recorded real git_commit SHA."
+  },
+  {
+    "id": "A08",
+    "severity": "minor",
+    "status": "closed",
+    "vector": "Vector 5 — Early Validation & Benchmark Unit Tests",
+    "location": "src/qwen_kv_chargedbits/kv_cache.py, tests/test_benchmarks_unit.py",
+    "summary": "PhysicalQuantizedKVCache.__init__ did not validate group_size divisibility up front, and benchmarks.py lacked unit tests.",
+    "resolution": "Added fail-fast group_size validation in both PhysicalQuantizedCacheLayer.__init__ and PhysicalQuantizedKVCache.__init__, plus tests/test_benchmarks_unit.py."
+  },
+  {
+    "id": "A09",
+    "severity": "minor",
+    "status": "closed",
+    "vector": "Vector 3 — Suite 3 Effective BPW Range Wording",
+    "location": "README.md",
+    "summary": "Prose cited ~2.54-4.92 bpw instead of exact measured 3.865-4.191 bpw (full 192-tok runs), 2.500-5.590 bpw (natural EOS), and up to 6.759 bpw (collapsing early-EOS baselines).",
+    "resolution": "Updated README.md disclosure with exact measured effective_total_bpw ranges."
+  }
+]

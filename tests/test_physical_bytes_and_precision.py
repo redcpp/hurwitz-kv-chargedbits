@@ -26,6 +26,7 @@ COMPRESSED_METHODS: tuple[str, ...] = (
     "group_int2",
     "group_nf2",
     "kivi_2bit",
+    "hadamard_1d_nf2_dualaxis",
     "chargedbits_v0",
     "chargedbits_v2_pertoken",
     "chargedbits_v2_dualaxis",

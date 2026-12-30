@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (Updated Post-Audit 2026-12-29)
 - **Date:** 2026-12-29
-- **Workspace:** `/Users/diego/Documents/investigaciones/gln-cs-experiments/experiments/qwen_kv_chargedbits/`
+- **Repository:** `redcpp/hurwitz-kv-chargedbits`
 - **Primary Mathematical Sources (Read-Only):**
   - `constantterm/gln` Level-1 constructive scaffolding (unconditional, independent of $H_0$):
     - `GaussianModel/Foundations/ChargedBits/Defs.lean`, `Charge.lean`, `ChargeProjections.lean` (`move_q`, `gate_q` with $\mathrm{ht}(\mathrm{graph}\,\gamma)=0$, `HasKurtosisBound`, and oblique charge projections motivating classical shape-gain orthogonal rescaling)

@@ -1,10 +1,11 @@
 [project]
 name = "qwen-kv-chargedbits"
-version = "0.1.0"
-description = "Unconditional, byte-exact 2.500 bpw (6.40x vs FP16) ChargedBits-v2 Hurwitz-4D KV-cache compression benchmark on Qwen2.5-Instruct"
+version = "0.2.0"
+description = "Unconditional, byte-exact 2.500 bpw (6.40x vs FP16) Hurwitz-4D quaternion lattice KV-cache compression benchmark across Qwen2.5-Instruct and SmolLM2-1.7B"
 readme = "README.md"
+license = { file = "LICENSE" }
 authors = [
-    { name = "Diego Anaya", email = "redcpp@gmail.com" }
+    { name = "Diego Said Anaya" }
 ]
 requires-python = ">=3.12"
 dependencies = [
@@ -19,6 +20,10 @@ dependencies = [
     "torch>=2.16.0",
     "transformers>=5.27.1",
 ]
+
+[project.urls]
+Homepage = "https://diegosaid.com"
+Repository = "https://github.com/redcpp/hurwitz-kv-chargedbits"
 
 [project.scripts]
 qwen-kv-chargedbits = "qwen_kv_chargedbits:main"
