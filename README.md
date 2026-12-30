@@ -1,6 +1,6 @@
 # Hurwitz-4D Physical KV-Cache Compression (`ChargedBits-v2`)
 
-**[Interactive Hugging Face Space (60-Trial Explorer + Live 2.500 bpw Lab)](https://huggingface.co/spaces/redcpp/hurwitz-kv-chargedbits)** · **[Red-Team Audit (`APPROVED`)](audit/RED_TEAM_AUDIT.md)** · **[ADR-0001](docs/decisions/0001-supersede-chargedbits-v2-hurwitz4d.md)**
+**[Preprint PDF](paper/hurwitz_4d_kv_cache_preprint.pdf)** · **[Interactive Hugging Face Space (60-Trial Explorer + Live 2.500 bpw Lab)](https://huggingface.co/spaces/redcpp/hurwitz-kv-chargedbits)** · **[Red-Team Audit (`APPROVED`)](audit/RED_TEAM_AUDIT.md)** · **[ADR-0001](docs/decisions/0001-supersede-chargedbits-v2-hurwitz4d.md)**
 
 Unconditional, zero-shot, byte-exact **`2.500 bits/element` (`6.40×` KV-cache memory compression vs. FP16)** across the **`Qwen2.5-Instruct` scaling curve (`0.5B`, `1.5B`, `3B`)** and a cross-architecture **Llama-family control (`HuggingFaceTB/SmolLM2-1.7B-Instruct`, `attention_bias=False`, 32 MHA KV heads)** on Apple Silicon (`MPS`, `float16`).
 
@@ -149,6 +149,24 @@ uv run python scripts/run_ablation_and_cross_arch.py --stage smollm2
 
 # 4. Regenerate all SVG charts directly from the audited JSON
 uv run python scripts/generate_charts.py
+
+# 5. Regenerate preprint vector PDF figures directly from the audited JSON
+python3 paper/generate_figures.py
+```
+
+## Citation
+
+If you use this software, audited benchmarks, or the standalone preprint ([`paper/hurwitz_4d_kv_cache_preprint.pdf`](paper/hurwitz_4d_kv_cache_preprint.pdf), also mirrored at [`diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf`](https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf)), please cite via [`CITATION.cff`](CITATION.cff) or the following BibTeX entry:
+
+```bibtex
+@misc{anaya2026hurwitz4dkv,
+  author       = {Diego Said Anaya},
+  title        = {Hurwitz-4D Quaternion Lattice Physical KV-Cache Compression at Exact 2.500 Bits per Element},
+  year         = {2026},
+  month        = dec,
+  url          = {https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf},
+  howpublished = {Preprint and MIT-licensed software repository, \url{https://github.com/redcpp/hurwitz-kv-chargedbits}}
+}
 ```
 
 ## License

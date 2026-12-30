@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="475.20pt" height="205.92pt" viewBox="0 0 660 286" role="img" aria-label="60-Trial Long-Context Exact Passkey Retrieval at 2.500 bpw">
+<defs><style>text { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; } .mono { font-family: Menlo, Monaco, Consolas, monospace; }</style></defs>
+<rect x="0" y="0" width="660" height="286" fill="#FFFFFF"/>
+
+<rect x="14.0" y="6.5" width="9" height="9" rx="1.8" fill="#C0392B"/>
+<text x="27.0" y="14.0" font-size="9.3" font-weight="600" fill="#0F172A">KIVI-2bit</text>
+<rect x="96.0" y="6.5" width="9" height="9" rx="1.8" fill="#D97706"/>
+<text x="109.0" y="14.0" font-size="9.3" font-weight="600" fill="#0F172A">Hadamard+1D NF2</text>
+<rect x="218.0" y="6.5" width="9" height="9" rx="1.8" fill="#7C3AED"/>
+<text x="231.0" y="14.0" font-size="9.3" font-weight="600" fill="#0F172A">PerToken 4D</text>
+<rect x="314.0" y="6.5" width="9" height="9" rx="1.8" fill="#0D9488"/>
+<text x="327.0" y="14.0" font-size="9.3" font-weight="600" fill="#0F172A">Pure Hurwitz-4D (0 VQ)</text>
+<rect x="466.0" y="6.5" width="9" height="9" rx="1.8" fill="#1D4ED8"/>
+<text x="479.0" y="14.0" font-size="9.3" font-weight="600" fill="#0F172A">Hurwitz-4D VQ (DualAxis)</text>
+<rect x="8.0" y="26.0" width="644.0" height="236.0" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.9"/>
+<text x="20.0" y="42.0" font-size="9.4" font-weight="700" fill="#0F172A">Aggregate Waterfall (60 Trials, 1K–4K):  <tspan fill="#64748B">INT2/NF2 0/60 (0%)</tspan>  →  <tspan fill="#C0392B">KIVI 50.0%</tspan>  →  <tspan fill="#D97706">Had-1D 68.3%</tspan>  →  <tspan fill="#0D9488">Pure 4D 81.7%</tspan>  →  <tspan fill="#1D4ED8">4D VQ 83.3%</tspan></text>
+<rect x="524.2" y="53.0" width="114.8" height="205.0" rx="4" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="0.9"/>
+<line x1="46.0" y1="221.0" x2="640.0" y2="221.0" stroke="#94A3B8" stroke-width="0.8"/>
+<text x="40.0" y="224.0" text-anchor="end" font-size="8.3" fill="#64748B">0%</text>
+<line x1="46.0" y1="189.8" x2="640.0" y2="189.8" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="2.5,2.5"/>
+<text x="40.0" y="192.8" text-anchor="end" font-size="8.3" fill="#64748B">20%</text>
+<line x1="46.0" y1="158.6" x2="640.0" y2="158.6" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="2.5,2.5"/>
+<text x="40.0" y="161.6" text-anchor="end" font-size="8.3" fill="#64748B">40%</text>
+<line x1="46.0" y1="127.4" x2="640.0" y2="127.4" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="2.5,2.5"/>
+<text x="40.0" y="130.4" text-anchor="end" font-size="8.3" fill="#64748B">60%</text>
+<line x1="46.0" y1="96.2" x2="640.0" y2="96.2" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="2.5,2.5"/>
+<text x="40.0" y="99.2" text-anchor="end" font-size="8.3" fill="#64748B">80%</text>
+<line x1="46.0" y1="65.0" x2="640.0" y2="65.0" stroke="#64748B" stroke-width="1.0" stroke-dasharray="4,3"/>
+<text x="636.0" y="61.0" text-anchor="end" font-size="7.5" font-weight="700" fill="#64748B">FP16 Baseline = 100.0% (60/60)</text>
+<text x="40.0" y="68.0" text-anchor="end" font-size="8.3" fill="#64748B">100%</text>
+<rect x="54.3" y="210.6" width="18.4" height="10.4" rx="1.5" fill="#C0392B"/>
+<text x="63.5" y="207.1" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">6.7%</text>
+<rect x="75.3" y="137.8" width="18.4" height="83.2" rx="1.5" fill="#D97706"/>
+<text x="84.4" y="134.3" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">53.3%</text>
+<rect x="96.2" y="219.5" width="18.4" height="1.5" fill="#7C3AED" opacity="0.5"/>
+<text x="105.4" y="217.0" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">0%</text>
+<rect x="117.2" y="127.4" width="18.4" height="93.6" rx="1.5" fill="#0D9488"/>
+<text x="126.4" y="123.9" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">60%</text>
+<rect x="138.1" y="96.2" width="18.4" height="124.8" rx="1.5" fill="#1D4ED8"/>
+<text x="147.3" y="92.7" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">80%</text>
+<text x="105.4" y="235.5" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">Qwen2.5-0.5B</text>
+<text x="105.4" y="246.5" text-anchor="middle" font-size="7.0" font-weight="400" fill="#64748B">4K: 50→8 MB (6.4×)</text>
+<rect x="173.1" y="65.0" width="18.4" height="156.0" rx="1.5" fill="#C0392B"/>
+<text x="182.3" y="76.0" text-anchor="middle" font-size="6.4" font-weight="700" fill="#FFFFFF">100%</text>
+<rect x="194.1" y="75.4" width="18.4" height="145.6" rx="1.5" fill="#D97706"/>
+<text x="203.2" y="71.9" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">93.3%</text>
+<rect x="215.0" y="117.0" width="18.4" height="104.0" rx="1.5" fill="#7C3AED"/>
+<text x="224.2" y="113.5" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">66.7%</text>
+<rect x="236.0" y="65.0" width="18.4" height="156.0" rx="1.5" fill="#0D9488"/>
+<text x="245.2" y="76.0" text-anchor="middle" font-size="6.4" font-weight="700" fill="#FFFFFF">100%</text>
+<rect x="256.9" y="65.0" width="18.4" height="156.0" rx="1.5" fill="#1D4ED8"/>
+<text x="266.1" y="76.0" text-anchor="middle" font-size="6.4" font-weight="700" fill="#FFFFFF">100%</text>
+<text x="224.2" y="235.5" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">Qwen2.5-1.5B</text>
+<text x="224.2" y="246.5" text-anchor="middle" font-size="7.0" font-weight="400" fill="#64748B">4K: 117→18 MB (6.4×)</text>
+<rect x="291.9" y="106.6" width="18.4" height="114.4" rx="1.5" fill="#C0392B"/>
+<text x="301.1" y="103.1" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">73.3%</text>
+<rect x="312.9" y="75.4" width="18.4" height="145.6" rx="1.5" fill="#D97706"/>
+<text x="322.0" y="71.9" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">93.3%</text>
+<rect x="333.8" y="75.4" width="18.4" height="145.6" rx="1.5" fill="#7C3AED"/>
+<text x="343.0" y="71.9" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">93.3%</text>
+<rect x="354.8" y="65.0" width="18.4" height="156.0" rx="1.5" fill="#0D9488"/>
+<text x="364.0" y="76.0" text-anchor="middle" font-size="6.4" font-weight="700" fill="#FFFFFF">100%</text>
+<rect x="375.7" y="75.4" width="18.4" height="145.6" rx="1.5" fill="#1D4ED8"/>
+<text x="384.9" y="71.9" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">93.3%</text>
+<text x="343.0" y="235.5" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">Qwen2.5-3B</text>
+<text x="343.0" y="246.5" text-anchor="middle" font-size="7.0" font-weight="400" fill="#64748B">4K: 151→24 MB (6.4×)</text>
+<rect x="410.7" y="189.8" width="18.4" height="31.2" rx="1.5" fill="#C0392B"/>
+<text x="419.9" y="186.3" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">20%</text>
+<rect x="431.7" y="169.0" width="18.4" height="52.0" rx="1.5" fill="#D97706"/>
+<text x="440.8" y="165.5" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">33.3%</text>
+<rect x="452.6" y="65.0" width="18.4" height="156.0" rx="1.5" fill="#7C3AED"/>
+<text x="461.8" y="76.0" text-anchor="middle" font-size="6.4" font-weight="700" fill="#FFFFFF">100%</text>
+<rect x="473.6" y="117.0" width="18.4" height="104.0" rx="1.5" fill="#0D9488"/>
+<text x="482.8" y="113.5" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">66.7%</text>
+<rect x="494.5" y="127.4" width="18.4" height="93.6" rx="1.5" fill="#1D4ED8"/>
+<text x="503.7" y="123.9" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">60%</text>
+<text x="461.8" y="235.5" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">SmolLM2-1.7B</text>
+<text x="461.8" y="246.5" text-anchor="middle" font-size="7.0" font-weight="700" fill="#1D4ED8">4K: 805→126 MB (6.4×)</text>
+<rect x="529.5" y="143.0" width="18.4" height="78.0" rx="1.5" fill="#C0392B"/>
+<text x="538.7" y="139.5" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">50%</text>
+<rect x="550.5" y="114.4" width="18.4" height="106.6" rx="1.5" fill="#D97706"/>
+<text x="559.6" y="110.9" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">68.3%</text>
+<rect x="571.4" y="119.6" width="18.4" height="101.4" rx="1.5" fill="#7C3AED"/>
+<text x="580.6" y="116.1" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">65%</text>
+<rect x="592.4" y="93.6" width="18.4" height="127.4" rx="1.5" fill="#0D9488"/>
+<text x="601.6" y="90.1" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">81.7%</text>
+<rect x="613.3" y="91.0" width="18.4" height="130.0" rx="1.5" fill="#1D4ED8"/>
+<text x="622.5" y="87.5" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0F172A">83.3%</text>
+<text x="580.6" y="235.5" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1D4ED8">All 4 Models</text>
+<text x="580.6" y="246.5" text-anchor="middle" font-size="7.0" font-weight="700" fill="#64748B">60 total trials</text>
+<text x="8" y="279.0" font-size="7.5" fill="#64748B">Two-stage serving: 100.0% of document KV compressed to exact 2.500 bpw (0 residual) before question · 0 false positives · PerToken 4D = 100% on bias-free SmolLM2-1.7B.</text>
+</svg>
