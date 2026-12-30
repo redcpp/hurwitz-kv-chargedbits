@@ -1,0 +1,126 @@
+[
+  {
+    "id": "A01",
+    "severidad": "importante",
+    "frente": "Vector 3 — Equidad experimental (Suite 3: Generación lado a lado)",
+    "referencia": "eval_side_by_side_generation / flush_policy='post_return_flush' / effective_total_bpw",
+    "donde": "src/qwen_kv_chargedbits/benchmarks.py:1044-1126",
+    "que_pasa": "En Suite 3 (eval_side_by_side_generation), se aplica flush_policy='post_return_flush' sobre 3 prompts cortos no múltiplos de 64 (168, 165 y 248 tokens). Esto produce tres efectos metodológicos relevantes: (1) Durante el prefill del prompt, post_return_flush devuelve (full_k, full_v) en FP16 sin comprimir antes de empacar, por lo que el token generado 0 se predice SIEMPRE desde un KV-cache 100% FP16: en las 45 corridas comprimidas (3 modelos x 3 prompts x 5 métodos), first_divergence_token_idx == 0 ocurre 0/45 veces (mínimo = 1 incluso para group_int2 con PPL > 100,000). (2) Los últimos 40, 37 y 56 tokens de cada prompt (que contienen íntegramente las instrucciones/preguntas finales) permanecen en k_residual/v_residual en FP16 durante los primeros 8 a 27 tokens generados. (3) Al finalizar los 64 tokens generados, el presupuesto físico real effective_total_bpw es 4.632–4.887 bpw (~3.3x vs FP16, no 2.500 bpw / 6.40x), y varía entre métodos cuando ocurre EOS temprano en posiciones distintas respecto al módulo 64 (p. ej. 6.126 y 6.759 bpw en group_int2/group_nf2 en 0.5B Prompt 1; 2.708 bpw en chargedbits_v0 en 1.5B Prompt 3). Además, con max_new_tokens=64, el Prompt 2 (aritmética multipaso) se trunca a mitad del primer turno antes de que ningún modelo —ni FP16— alcance la respuesta numérica final.",
+    "como_se_reproduce": "Inspeccionar results/benchmark_results_audited.json en models[*].suites.side_by_side_generation.prompts[*].methods[*]: verificar prompt_tokens (168, 165, 248), first_divergence_token_idx (0 casos con valor 0 de 45 corridas comprimidas), storage_audit.effective_total_bpw (4.632–6.759) y generated_text del Prompt 2 (truncado en 'Morning Shift').",
+    "criterio_de_aceptacion": "No reportar Suite 3 como operación a 2.500 bpw / 6.40x; divulgar explícitamente en cualquier informe/README el effective_total_bpw real (4.63–4.89 bpw), que el token 0 nace del prefill FP16 (semántica streaming KIVI Algoritmo 1), y que el Prompt 2 mide fidelidad de prefijo de 64 tokens vs FP16 y no exactitud del resultado final. Opcionalmente, añadir una variante con prompts rellenados a múltiplo exacto de 64 y prefill comprimido (2.500 bpw antes del token 0) o max_new_tokens>=192 para Prompt 2.",
+    "evidencia": [
+      "45/45 corridas comprimidas en Suite 3 tienen first_divergence_token_idx >= 1 (0/45 divergen en token 0, incluyendo group_int2 con PPL 102,977 en 1.5B).",
+      "prompt_tokens = 168 (128 comp + 40 res FP16), 165 (128 comp + 37 res FP16), 248 (192 comp + 56 res FP16).",
+      "Al completar 64 tokens generados, todos los métodos comparten idéntico effective_total_bpw (4.779, 4.632, 4.887 bpw; comparación simétrica entre métodos), pero las terminaciones tempranas por EOS cambian residual_tokens mod 64 (0.5B Prompt 1: group_int2 gen_tok=8 -> 6.126 bpw, group_nf2 gen_tok=20 -> 6.759 bpw; 1.5B Prompt 3: chargedbits_v0 gen_tok=13 -> 2.708 bpw; 3B Prompt 1: chargedbits_v0 gen_tok=45 -> 3.774 bpw).",
+      "En 3B Prompt 2 (FP16), la salida de 64 tokens termina en '### Morning Shift\\n- Kits assembled per hour: 45\\n' sin calcular ni una sola multiplicación."
+    ]
+  },
+  {
+    "id": "A02",
+    "severidad": "importante",
+    "frente": "Vector 3 — Completitud de ablación y honestidad de reportes",
+    "referencia": "chargedbits_v2_pure_hurwitz vs chargedbits_v2_dualaxis en Suites 1, 2 y 3",
+    "donde": "src/qwen_kv_chargedbits/benchmarks.py:72-91",
+    "que_pasa": "En WikiText-2 Track B, la variante puramente algebraica sin refinamiento Lloyd-Max (chargedbits_v2_pure_hurwitz: órbitas cerradas de cuaterniones de Hurwitz + 1 escalar α*) SUPERA a chargedbits_v2_dualaxis (codebook 4D-VQ refinado) en 2 de los 3 modelos evaluados: Qwen2.5-0.5B (PPL 18.0192 vs 18.6755; KL 0.1426 vs 0.1624; top-1 83.2% vs 81.2%) y Qwen2.5-1.5B (PPL 11.5388 vs 11.6183; KL 0.0819 vs 0.0850; top-1 87.5% vs 87.1%). Solo en Qwen2.5-3B lidera dualaxis (9.9876 vs 10.1201). Sin embargo, chargedbits_v2_pure_hurwitz fue excluida de RETRIEVAL_METHODS (Suite 2) y GENERATION_METHODS (Suite 3), impidiendo verificar si la retícula algebraica pura (cero entrenamiento VQ) empata o supera también en recuperación de largo contexto y generación.",
+    "como_se_reproduce": "Consultar TRACK_B_METHODS vs RETRIEVAL_METHODS y GENERATION_METHODS en src/qwen_kv_chargedbits/benchmarks.py:61-91 y comparar ppl/mean_kl_vs_fp16 de chargedbits_v2_pure_hurwitz vs chargedbits_v2_dualaxis en results/benchmark_results_audited.json.",
+    "criterio_de_aceptacion": "Reportar explícitamente en toda síntesis de resultados que chargedbits_v2_pure_hurwitz supera a chargedbits_v2_dualaxis en PPL/KL en 0.5B (-0.656 PPL, -22.4% menos delta PPL) y 1.5B (-0.080 PPL), y en una corrida de seguimiento incluir chargedbits_v2_pure_hurwitz en Suites 2 y 3 para cerrar la ablación completa.",
+    "evidencia": [
+      "0.5B Track B: pure_hurwitz PPL=18.0192 (+2.2752, KL=0.1426, top1=83.2%) vs dualaxis PPL=18.6755 (+2.9314, KL=0.1624, top1=81.2%).",
+      "1.5B Track B: pure_hurwitz PPL=11.5388 (+0.8231, KL=0.0819, top1=87.5%) vs dualaxis PPL=11.6183 (+0.9026, KL=0.0850, top1=87.1%).",
+      "3B Track B: dualaxis PPL=9.9876 (+0.5900, KL=0.0808, top1=87.5%) vs pure_hurwitz PPL=10.1201 (+0.7224, KL=0.0849, top1=87.7%).",
+      "RETRIEVAL_METHODS (líneas 72-80) y GENERATION_METHODS (líneas 83-90) omiten 'chargedbits_v2_pure_hurwitz'."
+    ]
+  },
+  {
+    "id": "A03",
+    "severidad": "importante",
+    "frente": "Vector 1 — Integridad de memoria física y cobertura del auditor de grafo",
+    "referencia": "PhysicalQuantizedCacheLayer._flush_residual_blocks / PhysicalQuantizedKVCache.inspect_live_tensors",
+    "donde": "src/qwen_kv_chargedbits/kv_cache.py:194-195, 663-800",
+    "que_pasa": "Aunque los resultados auditados de Qwen2.5-0.5B/1.5B/3B NO están afectados (todos tienen num_key_value_heads=2 y la caché limpia no almacena arreglos ocultos), se hallaron dos vulnerabilidades reales en el código de producción y su auditor: (1) En _flush_residual_blocks() líneas 194-195, el recorte de cola self.k_residual[:, :, n_flush:, :].contiguous() es un NO-OP en PyTorch cuando B=1 y H=1 (p. ej. modelos MQA), porque la vista resultante ya es C-contigua; ello retiene en RAM todo el untyped_storage() original (verificado: con L=65->res=1, logical_bytes=128 pero untyped_storage().nbytes()=8,320, fuga 65x). (2) inspect_live_tensors() tiene dos puntos ciegos: ignora numpy.ndarray, bytes, bytearray, memoryview y array.array (bytes/bytearray están en skip_types), y contabiliza solo numel()*element_size() sin verificar untyped_storage().nbytes() == numel()*element_size(). En ataque controlado, inyectar un np.ndarray float32 o 64 KiB de bytes en layer 0 devolvió passed=True.",
+    "como_se_reproduce": "1) Instanciar PhysicalQuantizedKVCache('chargedbits_v2_dualaxis', flush_policy='prefill_compress_decode_stream') y llamar update() con tensor (1, 1, 65, 64) float16; comparar layer.k_residual.numel()*2 (128) vs layer.k_residual.untyped_storage().nbytes() (8320). 2) Adjuntar cache.layers[0]._hidden_np = np.zeros((1,2,64,64), np.float32) y llamar cache.inspect_live_tensors() -> retorna passed=True.",
+    "criterio_de_aceptacion": "1) Reemplazar .contiguous() por .clone() en kv_cache.py:194-195 para liberar siempre el almacenamiento subyacente incluso cuando B=1, H=1. 2) Endurecer inspect_live_tensors() para rechazar numpy.ndarray/memoryview/array.array/bytes no vacíos inesperados y verificar obj.untyped_storage().nbytes() == obj.numel() * obj.element_size() en todo tensor vivo, agregando pruebas negativas correspondientes en tests/test_kv_cache_causality_and_hf.py.",
+    "evidencia": [
+      "Reproducción directa en H=1, L=65->res=1: logical_bytes=128, untyped_storage_nbytes=8320 (leaked_storage=True).",
+      "Reproducción directa en H=2 (Qwen2.5-0.5B/1.5B/3B), L=65->res=1: logical_bytes=256, untyped_storage_nbytes=256 (leaked_storage=False — resultados auditados NO contaminados).",
+      "Ataque 1a (cache.layers[0]._hidden_np = np.zeros((1,2,64,64), np.float32)): inspect_live_tensors() devolvió passed=True, walked=5120.",
+      "Ataque 1b (cache.layers[0]._hidden_bytes = b'\\x00'*65536): inspect_live_tensors() devolvió passed=True.",
+      "Inspección directa de __dict__ en caché limpia confirmó cero atributos ocultos, cero ndarray/bytes y untyped_storage().nbytes() == payload_bytes exacto en los 7 métodos comprimidos."
+    ]
+  },
+  {
+    "id": "A04",
+    "severidad": "importante",
+    "frente": "Vector 3 — Interpretación de Track B (Chunk 0 en FP16) y colapso de Track A (R=0)",
+    "referencia": "eval_wikitext2_perplexity / _score_window_chunked",
+    "donde": "src/qwen_kv_chargedbits/benchmarks.py:345-417",
+    "que_pasa": "En WikiText-2 Track B (post_return_flush, chunk_size=64, window_len=1024), el Chunk 0 (64 de 1,023 tokens predichos = 6.26%) se evalúa íntegramente en FP16 con cero tokens comprimidos en caché (PPL idéntica = 25.9085 en Window 0 de 0.5B para los 8 métodos), y cada token dentro del chunk c atiende a una ventana local FP16 deslizante de media 32.5 tokens (semántica streaming R=64 de KIVI ICML'24). Incluir Chunk 0 en el agregado diluye ligeramente el incremento relativo de PPL (p. ej. en 0.5B Window 0: kivi_2bit +72.0% global vs +78.4% en chunks 1..15; chargedbits_v2_dualaxis +32.8% global vs +35.3% en chunks 1..15), aunque es 100% simétrico y no altera el ordenamiento. Simultáneamente, en Track A (R=0 estricto por token, sin ventana local FP16), TODOS los métodos comprimidos —incluido chargedbits_v2_pertoken— colapsan severamente (0.5B: 640.09; 1.5B: 11,278.29; 3B: 2,464.26; en 1.5B incluso peor que chargedbits_v0 con 2,862.97).",
+    "como_se_reproduce": "Ejecutar desglose por chunk (ci==0 vs ci>=1) en Window 0 de Qwen2.5-0.5B con flush_policy='post_return_flush' y revisar track_a_strict_per_token_r0 en results/benchmark_results_audited.json.",
+    "criterio_de_aceptacion": "En reportes y publicaciones, presentar explícitamente (1) que Track B sigue la semántica streaming R=64 (con ventana local FP16 <=64 y Chunk 0 en frío en FP16) reportando también la PPL de chunks 1..15 si se exige exclusión de arranque en frío, y (2) reconocer con total transparencia que R=0 per-token puro (Track A) colapsa en Qwen2.5, demostrando que tanto la alineación Dual-Axis (Keys por canal) como el buffer local R=64 son indispensables a 2.500 bpw.",
+    "evidencia": [
+      "0.5B Window 0 Track B — Chunk 0 (100% FP16 para todos): PPL=25.9085. Chunks 1..15: fp16=8.6373, pure_hurwitz=10.8366 (+25.5%), dualaxis=11.6850 (+35.3%), kivi_2bit=15.4074 (+78.4%), group_nf2=243.1695, group_int2=26131.3159.",
+      "Track A (R=0 inmediato) PPL global (4 ventanas): chargedbits_v2_pertoken = 640.09 (0.5B), 11,278.29 (1.5B, peor que chargedbits_v0=2,862.97), 2,464.26 (3B).",
+      "El ordenamiento Track B entre kivi_2bit y chargedbits_v2_dualaxis/pure_hurwitz se mantiene intacto con o sin Chunk 0."
+    ]
+  },
+  {
+    "id": "A05",
+    "severidad": "menor",
+    "frente": "Vectores 1 y 2 — Divulgación de constantes O(1) y consistencia de hashes SHA-256",
+    "referencia": "_DeviceAssets / CODEBOOK_HURWITZ4D_SHA256 vs environment.codebook_sha256",
+    "donde": "src/qwen_kv_chargedbits/quantizers.py:258-307, src/qwen_kv_chargedbits/primitives.py:34, src/qwen_kv_chargedbits/benchmarks.py:151",
+    "que_pasa": "Dos omisiones menores de transparencia: (1) Las tablas constantes de solo lectura O(1) cargadas por dispositivo en _DeviceAssets ocupan 52,816 bytes (51.58 KiB) en conjunto para todos los métodos —20,992 bytes (20.5 KiB) fundamentales para chargedbits_v2_dualaxis (M_64 16 KiB + cb_vq 4 KiB + LUT_8BIT/INV_LUT_8BIT 512 B, o 42.5 KiB con transpuestas/normas precacheadas)— y son estrictamente O(1) respecto a L, B, H y número de capas, pero no se reportan en benchmark_results_audited.json ni en docs/. (2) primitives.CODEBOOK_HURWITZ4D_SHA256 ('374781e3...') es el SHA-256 del archivo .npy completo de 8,320 bytes (incluyendo encabezado NumPy de 128 bytes), mientras que benchmark_results_audited.json guarda 'd3566f04...' (SHA-256 del buffer crudo float64 de 8,192 bytes vía .tobytes()). Ambos son válidos y verificados, pero publicar solo uno en cada sitio puede confundir a un revisor externo.",
+    "como_se_reproduce": "Sumar numel()*element_size() en quantizers._get_device_assets(torch.device('cpu')) y comparar hashlib.sha256(CODEBOOK_HURWITZ4D_PATH.read_bytes()).hexdigest() vs hashlib.sha256(get_hurwitz_4d_vq_codebook().tobytes()).hexdigest().",
+    "criterio_de_aceptacion": "Agregar en environment del JSON y en documentación un bloque static_o1_constants_bytes (desglosando los 20.5 KiB fundamentales y 51.6 KiB totales) y registrar explícitamente ambos digests (npy_file_sha256 y raw_f64_buffer_sha256).",
+    "evidencia": [
+      "_DeviceAssets total = 52,816 bytes (51.58 KiB): m_had (16384) + m_had_t (16384) + cb_vq/t/norm2 (9216) + cb_pure/t/norm2 (9216) + perm64/inv (1024) + lut8/inv (512) + lut4/inv (32) + dipole_signs (32) + lloyd_1d (16).",
+      "codebook_hurwitz4d.npy = 8,320 bytes -> SHA-256 = 374781e338393423f6ff5f398449dda7538680ad0f1b1c453b9eddd0032bb1c2 (coincide bit a bit con generate_hurwitz_4d_vq_codebook() regenerado en memoria, max_diff=0.0).",
+      "get_hurwitz_4d_vq_codebook().tobytes() = 8,192 bytes -> SHA-256 = d3566f04a8be0092da31774ee56c6ee6fa60871d45c22b26c0bbb3bf7692ded1 (coincide exactamente con environment.codebook_sha256.hurwitz_4d_vq_256x4_f64)."
+    ]
+  },
+  {
+    "id": "A06",
+    "severidad": "menor",
+    "frente": "Vector 3 — Diagnóstico y documentación del colapso de group_int2",
+    "referencia": "_pack_group_int2 / _unpack_group_int2",
+    "donde": "src/qwen_kv_chargedbits/quantizers.py:421-435",
+    "que_pasa": "Se verificó línea por línea que _pack_group_int2/_unpack_group_int2 NO tiene ningún bug de implementación: implementa fielmente INT2 uniforme simétrico absmax de 4 niveles {-a, -a/3, +a/3, +a} (G=32, 1 escala FP16 = 2.500 bpw). Su colapso extremo a PPL 18,373–102,977 proviene de una patología matemática real: al carecer de nivel cero, los sesgos persistentes |K| ≈ 130–150 en las Capas 0–1 de Qwen2.5 empujan cada coordenada cercana a 0 hacia ±a/3 ≈ ±50, inflando la norma ||K_hat||/||K|| hasta 1.790 (K_relMSE = 1.897 en Capa 1). Un experimento de control en 0.5B Window 0 Track B demuestra que variantes INT2 por token con nivel cero o asimétricas también colapsan severamente, aunque con menor magnitud extrema (int2_ternary {-a,0,+a}: PPL 125.96; int2_asym_pertoken G=64: PPL 1,127.20; int2_sym_clipped 0.7*amax: PPL 2,329.08; group_nf2 RMS: PPL 211.38).",
+    "como_se_reproduce": "Cuantizar capas 0 y 1 de Qwen2.5-0.5B-Instruct con group_int2 y comparar K_relMSE y ||K_hat||/||K|| contra ternary {-a,0,+a}, asym_pertoken G=64, group_nf2 y kivi_2bit en Window 0 Track B.",
+    "criterio_de_aceptacion": "Documentar explícitamente en tablas/reportes que group_int2 corresponde a cuantización simétrica uniforme de 4 niveles sin cero ({-a, -a/3, +a/3, +a}) —explicando su inflación de norma en Capas 0–1— y mantener a kivi_2bit (ICML 2024) y group_nf2 (Lloyd-Max RMS) como líneas base primarias de comparación.",
+    "evidencia": [
+      "Qwen2.5-0.5B Capa 1 (max|K|=150.50): group_int2 K_relMSE=1.89749 (||Khat||/||K||=1.790), V_relMSE=1.00022 (||Vhat||/||V||=1.555).",
+      "Experimento de control en 0.5B Window 0 Track B (FP16=9.252): group_int2=16,952.95, int2_sym_clipped(0.7)=2,329.08, int2_asym_pertoken(G=64)=1,127.20, group_nf2=211.38, int2_ternary({-a,0,+a})=125.96, kivi_2bit=15.92, chargedbits_v2_dualaxis=12.28, chargedbits_v2_pure_hurwitz=11.44."
+    ]
+  },
+  {
+    "id": "A07",
+    "severidad": "menor",
+    "frente": "Vector 5 — Precisión de atribución matemática, ADR-0001 y metadatos del repositorio",
+    "referencia": "ADR-0001 / primitives.py / quantizers.py / README.md / git_commit",
+    "donde": "docs/decisions/0001-supersede-chargedbits-v2-hurwitz4d.md:36-56, src/qwen_kv_chargedbits/primitives.py:31, src/qwen_kv_chargedbits/quantizers.py:274, README.md:1",
+    "que_pasa": "Aunque ADR-0001 es notablemente honesto al clasificar el origen como Nivel-1 incondicional (independiente de H_0) y al aclarar que la biyección reversible γ ∈ S_16 no reduce el MSE por sí misma, existen cinco imprecisiones menores de documentación/atribución: (1) ADR-0001 cita MSE teórica 1D Lloyd-Max = 0.11794 y Hurwitz-4D VQ = 0.09604 (-18.6%), cuando la MSE analítica exacta de Lloyd-Max 1D es 0.117482 (verificada por scipy.integrate.quad en tests/) y la MSE fuera de muestra del codebook 4D-VQ en 1M muestras frescas de N(0,I_4) es 0.097214 (-17.25%; 0.095973 es el error dentro de muestra sobre los mismos 400k draws de generación). (2) PURE_HURWITZ_256_ALPHA = 1.1422382165 difiere en 2.46e-5 del valor devuelto por _compute_optimal_pure_hurwitz_alpha() (1.1422136004; impacto en MSE < 1e-7). (3) En Lean (ChargeProjections.lean), W.proj ξ t es un proyector espectral oblicuo idempotente por umbral sobre World L, mientras que ξ = <z, c_hat>/||c_hat||^2 en quantizers.py es la proyección escalar euclidiana clásica de cuantización vectorial forma-ganancia (analogía inspiracional, no instancia literal del teorema Lean). (4) quantizers.py usa exclusivamente mezcla Walsh-Hadamard (kind='hadamard'); build_hurwitz_orthogonal_64() nunca se invoca en producción. (5) README.md está vacío (0 bytes) y benchmark_results_audited.json tiene environment.git_commit = null (repositorio sin commit inicial al ejecutar el benchmark).",
+    "como_se_reproduce": "Evaluar primitives.compute_4d_gaussian_mse(get_hurwitz_4d_vq_codebook(), seed=12345678, num_samples=1_000_000), llamar primitives._compute_optimal_pure_hurwitz_alpha(), revisar quantizers.py:274, verificar tamaño de README.md (0 bytes) y revisar environment.git_commit en results/benchmark_results_audited.json.",
+    "criterio_de_aceptacion": "Actualizar ADR-0001/README.md con la MSE fuera de muestra (0.09721 vs analítica 0.11748 = -17.25%), precisar que W.proj es una analogía con shape-gain VQ y que producción emplea M_64 Hadamard, poblar README.md con el resumen reproducible y registrar un commit de Git válido en ejecuciones futuras.",
+    "evidencia": [
+      "VQ MSE in-sample (seed=20261229, 400k) = 0.095973 vs out-of-sample (seed=12345678, 1M) = 0.097214 (-17.25% vs analítica 1D Lloyd-Max 0.117482).",
+      "Pure Hurwitz out-of-sample (1M) = 0.104974; PURE_HURWITZ_256_ALPHA=1.1422382165 vs recomputado 1.1422136004 (diff=2.46e-5).",
+      "quantizers.py:274 fija kind='hadamard'; grep confirma que build_hurwitz_orthogonal_64 no se invoca en quantizers.py ni benchmarks.py.",
+      "README.md = 0 bytes; benchmark_results_audited.json:18 -> \"git_commit\": null."
+    ]
+  },
+  {
+    "id": "A08",
+    "severidad": "menor",
+    "frente": "Vector 5 — Cobertura de pruebas unitarias y validación temprana de parámetros",
+    "referencia": "PhysicalQuantizedKVCache.__init__ / tests/*.py",
+    "donde": "src/qwen_kv_chargedbits/kv_cache.py:87-96, 513-526, tests/",
+    "que_pasa": "La suite de 140 pruebas en tests/ pasa en 5.40s y NO presenta tautologías (incluye pruebas Hypothesis, controles negativos de tamper SHA-256, inyección de tensores ocultos y fuga causal prematura, cuadratura scipy y generación HF en CPU+MPS). No obstante, existen tres huecos menores de cobertura/validación: (1) PhysicalQuantizedKVCache.__init__ no valida que group_size sea compatible con _METHOD_GROUP_SIZE[method] (p. ej. method='kivi_2bit', group_size=32 construye el objeto sin error y falla tardíamente en update() con ValueError). (2) No hay pruebas unitarias para las utilidades y protocolos de benchmarks.py (_build_two_stage_passkey_ids, compute_rouge_l_f1, compute_first_divergence, _score_window_chunked). (3) No existe prueba de regresión de untyped_storage().nbytes() en B=1, H=1.",
+    "como_se_reproduce": "Instanciar PhysicalQuantizedKVCache(method='kivi_2bit', group_size=32, flush_policy='post_return_flush') y llamar update(torch.randn(1,2,32,64,dtype=torch.float16), ...) -> ValueError diferido; revisar lista de archivos en tests/.",
+    "criterio_de_aceptacion": "Validar group_size % _METHOD_GROUP_SIZE[method] == 0 en __init__ para métodos por canal, y añadir pruebas unitarias para benchmarks.py y aliasing de untyped_storage() en H=1.",
+    "evidencia": [
+      "uv run pytest -v: 140 passed in 5.40s (0 fallos, 0 skips en Apple M4 MPS).",
+      "PhysicalQuantizedKVCache(method='kivi_2bit', group_size=32).update(k_32, v_32, 0) lanzó ValueError diferido en quantizers._expected_storage_shapes.",
+      "Ninguno de los 4 archivos tests/test_*.py importa funciones de qwen_kv_chargedbits.benchmarks."
+    ]
+  }
+]

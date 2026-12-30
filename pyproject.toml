@@ -1,0 +1,32 @@
+[project]
+name = "qwen-kv-chargedbits"
+version = "0.1.0"
+description = "Unconditional, byte-exact 2.500 bpw (6.40x vs FP16) ChargedBits-v2 Hurwitz-4D KV-cache compression benchmark on Qwen2.5-Instruct"
+readme = "README.md"
+authors = [
+    { name = "Diego Anaya", email = "redcpp@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "accelerate>=1.16.0",
+    "datasets>=5.2.0",
+    "huggingface-hub>=2.8.0",
+    "hypothesis>=6.179.0",
+    "numpy>=2.6.0",
+    "pytest>=9.2.0",
+    "safetensors>=0.8.0",
+    "scipy>=1.18.1",
+    "torch>=2.16.0",
+    "transformers>=5.27.1",
+]
+
+[project.scripts]
+qwen-kv-chargedbits = "qwen_kv_chargedbits:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
