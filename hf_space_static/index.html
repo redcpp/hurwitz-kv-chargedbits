@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hurwitz-4D 2.500 bpw Physical KV-Cache Compression — Interactive Explorer &amp; Lab</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+    --ink: #0F172A;
+    --muted: #475569;
+    --subtle: #64748B;
+    --blue: #1D4ED8;
+    --teal: #0D9488;
+    --amber: #D97706;
+    --red: #DC2626;
+    --green-bg: #DCFCE7;
+    --green-fg: #166534;
+    --red-bg: #FEE2E2;
+    --red-fg: #991B1B;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .top-stripe { height: 5px; background: linear-gradient(90deg, var(--blue), var(--teal)); }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 28px 20px 64px; }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .subtitle { margin: 0 0 16px; color: var(--muted); font-size: 15px; max-width: 920px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    text-decoration: none; transition: border-color .15s, background .15s;
+  }
+  .pill:hover { border-color: var(--blue); color: var(--blue); }
+  .pill.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .pill.primary:hover { background: #1E40AF; color: #fff; }
+  .pill.ok { background: var(--green-bg); color: var(--green-fg); border-color: #BBF7D0; }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 12px; margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; border-left: 4px solid var(--blue);
+  }
+  .kpi.teal { border-left-color: var(--teal); }
+  .kpi.slate { border-left-color: var(--ink); }
+  .kpi.amber { border-left-color: var(--amber); }
+  .kpi-val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .kpi-lbl { font-size: 13px; font-weight: 700; margin-top: 4px; }
+  .kpi-sub { font-size: 12px; color: var(--subtle); margin-top: 2px; }
+
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border);
+    margin-bottom: 20px; padding-bottom: 0;
+  }
+  .tab-btn {
+    padding: 10px 16px; border: 1px solid transparent; border-bottom: none;
+    border-radius: 8px 8px 0 0; background: transparent; color: var(--muted);
+    font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: var(--sans);
+  }
+  .tab-btn:hover { color: var(--ink); background: #F1F5F9; }
+  .tab-btn.active {
+    background: var(--surface); color: var(--blue);
+    border-color: var(--border); margin-bottom: -1px; padding-bottom: 11px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+  .card h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+  .note {
+    font-size: 13px; color: var(--muted); background: #F8FAFC;
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+  }
+  .chart-img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .seg-group { display: inline-flex; flex-wrap: wrap; gap: 4px; background: #F1F5F9; padding: 4px; border-radius: 8px; }
+  .seg-btn {
+    border: none; background: transparent; padding: 6px 12px; border-radius: 6px;
+    font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; font-family: var(--sans);
+  }
+  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle); background: #F8FAFC; }
+  tr.hl td { background: #EFF6FF; font-weight: 700; }
+  tr.hl-teal td { background: #F0FDFA; font-weight: 700; }
+  .table-wrap { overflow-x: auto; }
+
+  .hm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-bottom: 16px; }
+  .hm-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #FAFCFF; }
+  .hm-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+  .hm-table { width: 100%; border-collapse: separate; border-spacing: 4px; }
+  .hm-table th { background: transparent; border: none; padding: 2px; font-size: 10.5px; text-align: center; }
+  .hm-cell {
+    height: 28px; border-radius: 5px; text-align: center; font-family: var(--mono);
+    font-size: 11px; font-weight: 700; cursor: pointer; border: 2px solid transparent;
+    transition: transform .1s, border-color .1s;
+  }
+  .hm-cell:hover { transform: scale(1.05); border-color: var(--ink); }
+  .hm-cell.selected { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(29,78,216,.25); }
+  .hm-cell.pass { background: var(--green-bg); color: var(--green-fg); }
+  .hm-cell.fail { background: var(--red-bg); color: var(--red-fg); }
+
+  .reply-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .reply-card {
+    border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 8px;
+    padding: 10px 12px; background: var(--surface);
+  }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .badge.pass { background: var(--green-bg); color: var(--green-fg); }
+  .badge.fail { background: var(--red-bg); color: var(--red-fg); }
+  .mono-box {
+    font-family: var(--mono); font-size: 12.5px; background: #F8FAFC;
+    border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+    margin-top: 6px; white-space: pre-wrap; word-break: break-word;
+  }
+
+  .gen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+  .gen-card {
+    border: 1px solid var(--border); border-top: 4px solid var(--blue);
+    border-radius: 10px; padding: 14px; background: var(--surface);
+  }
+  .gen-text {
+    font-size: 13px; line-height: 1.55; white-space: pre-wrap; background: #F8FAFC;
+    border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-top: 8px;
+    max-height: 300px; overflow-y: auto;
+  }
+
+  .slider-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin-bottom: 16px; }
+  .slider-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .slider-box label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .slider-box input[type=range] { width: 100%; accent-color: var(--blue); }
+  .bar-track { background: #E2E8F0; border-radius: 999px; height: 10px; overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width .15s; }
+  pre.cmd {
+    background: #0F172A; color: #E2E8F0; padding: 12px 14px; border-radius: 8px;
+    font-family: var(--mono); font-size: 12.5px; overflow-x: auto; margin: 8px 0 0;
+  }
+  footer { margin-top: 32px; font-size: 12.5px; color: var(--subtle); border-top: 1px solid var(--border); padding-top: 14px; }
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+  <header>
+    <h1>Hurwitz-4D Physical KV-Cache Compression (2.500 bpw · 6.40× vs. FP16)</h1>
+    <p class="subtitle">
+      Unconditional, zero-shot, byte-exact physical KV-cache quantization (<code>uint8 + fp16</code>) using 4D Hurwitz integer quaternion lattices (<em>D</em><sub>4</sub>) and Walsh-Hadamard mixing — benchmarked against <strong>KIVI-2bit</strong> (ICML'24) and a controlled <strong>Hadamard + 1D NF2</strong> ablation across <code>Qwen2.5-0.5B / 1.5B / 3B</code> and Llama-family <code>SmolLM2-1.7B</code>.
+    </p>
+    <div class="links">
+      <a class="pill primary" href="https://github.com/redcpp/hurwitz-kv-chargedbits" target="_blank" rel="noopener">GitHub Repository (MIT)</a>
+      <a class="pill ok" href="https://github.com/redcpp/hurwitz-kv-chargedbits/blob/main/audit/RED_TEAM_AUDIT.md" target="_blank" rel="noopener">Red-Team Audit: APPROVED (167 Tests)</a>
+      <a class="pill" href="https://github.com/redcpp/hurwitz-kv-chargedbits/blob/main/docs/decisions/0001-supersede-chargedbits-v2-hurwitz4d.md" target="_blank" rel="noopener">ADR-0001 (Math &amp; Attribution)</a>
+      <a class="pill" href="https://diegosaid.com" target="_blank" rel="noopener">Diego Said Anaya · diegosaid.com</a>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="kpi-val" style="color:var(--blue)">6.40×</div>
+      <div class="kpi-lbl">Exact Physical KV Compression</div>
+      <div class="kpi-sub">20 B / 64 elems = 2.500 bpw (<code>uint8 + fp16</code>) · 0 hidden tensors</div>
+    </div>
+    <div class="kpi teal">
+      <div class="kpi-val" style="color:var(--teal)">2.70× less ΔPPL</div>
+      <div class="kpi-lbl">vs. KIVI-2bit on Qwen2.5-3B</div>
+      <div class="kpi-sub">And <strong>−32.0% ΔPPL</strong> on top of Hadamard+1D at zero extra bits</div>
+    </div>
+    <div class="kpi slate">
+      <div class="kpi-val">83.3% vs 50.0%</div>
+      <div class="kpi-lbl">1K–4K Exact Passkey Retrieval</div>
+      <div class="kpi-sub">50/60 Hurwitz-4D VQ · 49/60 Pure Hurwitz (0 VQ) · 41/60 Had-1D · 30/60 KIVI</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-val" style="color:var(--amber)">805 → 126 MB</div>
+      <div class="kpi-lbl">SmolLM2-1.7B (Llama, 4K ctx)</div>
+      <div class="kpi-sub">Attention-bias-free control (32 KV heads): 67%–100% vs KIVI 20%</div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="overview">1. Overview &amp; Ablation Charts</button>
+    <button class="tab-btn" data-tab="retrieval">2. 60-Trial Passkey Retrieval Explorer</button>
+    <button class="tab-btn" data-tab="generation">3. Side-by-Side 192-Token Generation</button>
+    <button class="tab-btn" data-tab="sandbox">4. Live 2.500 bpw Hurwitz-4D Quantizer Lab</button>
+  </nav>
+
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="panel active">
+    <div class="note">
+      <strong>Upfront Systems &amp; Provenance Scope:</strong> Reference PyTorch/MPS physical-storage implementation (<code>transformers &gt;= 5.27</code> <code>CacheLayerMixin</code>): 35/36 layers remain at 6.40× compression at rest on Qwen2.5-3B (~5.4× peak KV RAM reduction today in pure PyTorch; fused Metal/MLX/Triton kernel needed for wall-clock decode speedup). Mathematical primitives come unconditionally from Level-1 <code>GaussianModel/</code> (Hurwitz integer quaternions &amp; reversible 4-bit bijections) — zero dependence on Global Langlands <em>H</em><sub>0</sub>.
+    </div>
+    <div class="card">
+      <h2>WikiText-2 Quality Degradation &amp; Controlled Hadamard-1D Ablation (4×1024 tokens, c1..15)</h2>
+      <img class="chart-img" src="assets/ppl_and_ablation.svg" alt="WikiText-2 PPL and KL divergence ablation" />
+    </div>
+    <div class="card">
+      <h2>Long-Context Exact Passkey Retrieval (L ∈ {1024, 2048, 4096} × 5 Depths = 60 Trials)</h2>
+      <img class="chart-img" src="assets/long_context_retrieval.svg" alt="Long-Context Passkey Retrieval across 4 models" />
+    </div>
+    <div class="card">
+      <h2>WikiText-2 Table Explorer (Switch Model &amp; Cold-Start Scope)</h2>
+      <div class="controls">
+        <div class="seg-group" id="wt-model-seg"></div>
+        <div class="seg-group" id="wt-scope-seg">
+          <button class="seg-btn active" data-scope="c1_15">Compressed Chunks Only (c1..15)</button>
+          <button class="seg-btn" data-scope="full">Full Window (c0..15)</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="wt-table"></table></div>
+    </div>
+    <div class="card">
+      <h2>Reproduce Locally or Launch Live Gradio Qwen2.5 Demo (1 Command)</h2>
+      <pre class="cmd">git clone https://github.com/redcpp/hurwitz-kv-chargedbits.git &amp;&amp; cd hurwitz-kv-chargedbits
+uv run pytest -v -W error::FutureWarning -W error::UserWarning   # 167 formal tests in ~6s
+uv run --with gradio python hf_space/app.py                     # Live Qwen2.5-0.5B interactive app</pre>
+    </div>
+  </section>
+
+  <!-- TAB 2: RETRIEVAL EXPLORER -->
+  <section id="tab-retrieval" class="panel">
+    <div class="card">
+      <h2>Interactive 60-Trial Passkey Retrieval Heatmap (Two-Stage Document-Cache Serving)</h2>
+      <div class="note">
+        <strong>Zero Question Leakage Protocol:</strong> Stage 1 prefills <em>only</em> the <code>L</code>-token WikiText-2 haystack + 6-digit passkey and immediately compresses <strong>100.0% of the document KV-cache to exact 2.500 bpw (6.40×, 0 residual tokens)</strong> before the question arrives. Click any cell below to inspect verbatim model replies and live-tensor byte audits.
+      </div>
+      <div class="controls">
+        <div class="seg-group" id="ret-model-seg"></div>
+      </div>
+      <div class="hm-grid" id="ret-heatmaps"></div>
+      <div id="ret-inspector"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: GENERATION DIFF -->
+  <section id="tab-generation" class="panel">
+    <div class="card">
+      <h2>Side-by-Side 192-Token Deterministic Greedy Generation</h2>
+      <div class="note">
+        All compressed methods run under uniform KIVI Algorithm 1 streaming (<code>post_return_flush</code>, <code>G=64</code>). On short prompts (165–248 tokens), the trailing &lt;64-token residual buffer raises end-of-generation effective bpw to 3.86–4.19 bpw on full 192-token runs (converging asymptotically to 2.500 bpw at long context as verified in Tab 2).
+      </div>
+      <div class="controls">
+        <div class="seg-group" id="gen-model-seg"></div>
+        <div class="seg-group" id="gen-prompt-seg"></div>
+      </div>
+      <div id="gen-prompt-box" class="mono-box" style="margin-bottom:14px;"></div>
+      <div class="gen-grid" id="gen-cards"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: LIVE IN-BROWSER QUANTIZER LAB -->
+  <section id="tab-sandbox" class="panel">
+    <div class="card">
+      <h2>Live In-Browser 2.500 bpw Physical Byte-Packer Lab (64×64 Key Matrix)</h2>
+      <div class="note">
+        Real client-side JavaScript executing exact <code>Uint8Array</code> + IEEE-754 <code>Float16</code> physical packing (<strong>20 bytes per 64 elements = 2.500 bpw exact, 6.40× vs FP16</strong>) with the actual <code>M_64</code> Walsh-Hadamard mixing matrix and 256-point <strong>Pure Algebraic Hurwitz Quaternion Lattice</strong> from the repository. Drag sliders to inject Qwen-style persistent channel DC bias and outlier spikes.
+      </div>
+      <div class="slider-row">
+        <div class="slider-box">
+          <label><span>Channel DC Bias (Qwen k_proj style)</span><span class="mono" id="lbl-bias">4.5×</span></label>
+          <input id="sl-bias" type="range" min="0" max="12" step="0.5" value="4.5" />
+        </div>
+        <div class="slider-box">
+          <label><span>Sparse Outlier Spike Amplitude</span><span class="mono" id="lbl-spike">14×</span></label>
+          <input id="sl-spike" type="range" min="1" max="28" step="1" value="14" />
+        </div>
+        <div class="slider-box">
+          <label><span>Attention Sink (Token 0 Spike)</span><span class="mono" id="lbl-sink">10×</span></label>
+          <input id="sl-sink" type="range" min="1" max="25" step="1" value="10" />
+        </div>
+      </div>
+      <div id="lab-kurtosis" class="note" style="font-family:var(--mono);font-size:12.5px;"></div>
+      <div class="table-wrap"><table id="lab-table"></table></div>
+    </div>
+  </section>
+
+  <footer>
+    Data loaded live from audited <code>data.json</code> (extracted from <code>results/benchmark_results_audited.json</code>, Apple M4 MPS, <code>torch 2.16.0</code>, <code>transformers 5.27.1</code>). MIT License · Diego Said Anaya (<a href="https://diegosaid.com" target="_blank" rel="noopener">diegosaid.com</a>).
+  </footer>
+</div>
+
+<script>
+const METHOD_LABELS = {
+  fp16: ["FP16 Reference", "#64748B"],
+  group_int2: ["Group-INT2 (zero-less sym)", "#94A3B8"],
+  group_nf2: ["Group-NF2 (Lloyd-Max)", "#64748B"],
+  chargedbits_v0: ["ChargedBits-v0 (legacy dipole)", "#94A3B8"],
+  kivi_2bit: ["KIVI-2bit (ICML'24)", "#DC2626"],
+  hadamard_1d_nf2_dualaxis: ["Hadamard + 1D NF2 (ablation)", "#D97706"],
+  chargedbits_v2_pertoken: ["ChargedBits-v2 PerToken (4D)", "#6366F1"],
+  chargedbits_v2_pure_hurwitz: ["ChargedBits-v2 Pure Hurwitz (0 VQ)", "#0D9488"],
+  chargedbits_v2_dualaxis: ["ChargedBits-v2 Hurwitz-4D VQ", "#1D4ED8"],
+};
+const MODEL_LABELS = {
+  "Qwen/Qwen2.5-0.5B-Instruct": "Qwen2.5-0.5B",
+  "Qwen/Qwen2.5-1.5B-Instruct": "Qwen2.5-1.5B",
+  "Qwen/Qwen2.5-3B-Instruct": "Qwen2.5-3B",
+  "HuggingFaceTB/SmolLM2-1.7B-Instruct": "SmolLM2-1.7B (Llama)",
+};
+
+let DATA = null;
+let state = {
+  wtModel: "Qwen/Qwen2.5-3B-Instruct",
+  wtScope: "c1_15",
+  retModel: "Qwen/Qwen2.5-0.5B-Instruct",
+  retL: 1024,
+  retD: 0.5,
+  genModel: "Qwen/Qwen2.5-1.5B-Instruct",
+  genPromptIdx: 2,
+};
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function fmtBytes(b) {
+  if (b >= 1048576) return (b / 1048576).toFixed(2) + " MiB";
+  return (b / 1024).toFixed(1) + " KiB";
+}
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+function buildModelSeg(containerId, currentVal, onChange) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = "";
+  Object.keys(DATA.models).forEach(mid => {
+    const b = document.createElement("button");
+    b.className = "seg-btn" + (mid === currentVal ? " active" : "");
+    b.textContent = MODEL_LABELS[mid] || mid;
+    b.onclick = () => {
+      onChange(mid);
+      buildModelSeg(containerId, mid, onChange);
+    };
+    el.appendChild(b);
+  });
+}
+
+function renderWTTable() {
+  const m = DATA.models[state.wtModel];
+  const tb = m.wikitext2_track_b;
+  const order = ["fp16","group_int2","group_nf2","chargedbits_v0","kivi_2bit","hadamard_1d_nf2_dualaxis","chargedbits_v2_pertoken","chargedbits_v2_pure_hurwitz","chargedbits_v2_dualaxis"];
+  let html = `<thead><tr><th>Method</th><th>BPW (Ratio)</th><th>PPL</th><th>ΔPPL vs FP16</th><th>Rel ΔPPL</th><th>KL vs FP16</th><th>Top-1 Match</th><th>End-of-Window KV RAM</th></tr></thead><tbody>`;
+  order.forEach(k => {
+    if (!tb[k]) return;
+    const v = tb[k];
+    const src = state.wtScope === "c1_15" ? v.c1_15 : {
+      ppl: v.ppl, delta_ppl_vs_fp16: v.delta_ppl, rel_ppl_increase_pct: v.rel_ppl_pct,
+      mean_kl_vs_fp16: v.kl, top1_agreement_vs_fp16: v.top1
+    };
+    const cls = k === "chargedbits_v2_dualaxis" ? "hl" : (k === "chargedbits_v2_pure_hurwitz" ? "hl-teal" : "");
+    const lbl = METHOD_LABELS[k] ? METHOD_LABELS[k][0] : k;
+    html += `<tr class="${cls}">
+      <td>${esc(lbl)}</td>
+      <td>${v.bpw.toFixed(3)} (${v.ratio.toFixed(2)}×)</td>
+      <td>${src.ppl >= 1000 ? src.ppl.toFixed(1) : src.ppl.toFixed(4)}</td>
+      <td>${src.delta_ppl_vs_fp16 >= 0 ? "+" : ""}${src.delta_ppl_vs_fp16 >= 1000 ? src.delta_ppl_vs_fp16.toFixed(1) : src.delta_ppl_vs_fp16.toFixed(4)}</td>
+      <td>${src.rel_ppl_increase_pct >= 0 ? "+" : ""}${src.rel_ppl_increase_pct.toFixed(2)}%</td>
+      <td>${src.mean_kl_vs_fp16.toFixed(4)}</td>
+      <td>${(src.top1_agreement_vs_fp16 * 100).toFixed(1)}%</td>
+      <td>${fmtBytes(v.stored_bytes)} <span style="color:var(--subtle)">(FP16: ${fmtBytes(v.fp16_bytes)})</span></td>
+    </tr>`;
+  });
+  html += "</tbody>";
+  document.getElementById("wt-table").innerHTML = html;
+}
+
+function renderRetrieval() {
+  const ret = DATA.models[state.retModel].retrieval;
+  const methods = ["fp16", "kivi_2bit", "hadamard_1d_nf2_dualaxis", "chargedbits_v2_pure_hurwitz", "chargedbits_v2_dualaxis", "chargedbits_v2_pertoken"];
+  const grid = document.getElementById("ret-heatmaps");
+  grid.innerHTML = "";
+
+  methods.forEach(mk => {
+    const mv = ret.methods[mk];
+    if (!mv) return;
+    const [lbl, col] = METHOD_LABELS[mk] || [mk, "#334155"];
+    const card = document.createElement("div");
+    card.className = "hm-card";
+    card.style.borderTop = `4px solid ${col}`;
+    let h = `<div class="hm-head"><span>${esc(lbl)}</span><span style="color:${col}">${mv.total_hits}/${mv.total_trials} (${(mv.overall_accuracy*100).toFixed(1)}%)</span></div>`;
+    h += `<table class="hm-table"><thead><tr><th>Len</th>${ret.depths.map(d => `<th>${Math.round(d*100)}%</th>`).join("")}</tr></thead><tbody>`;
+    ret.context_lengths.forEach(L => {
+      h += `<tr><th style="text-align:left">${L}</th>`;
+      ret.depths.forEach(d => {
+        const tr = mv.trials.find(t => t.L === L && Math.abs(t.d - d) < 1e-6);
+        const sel = (L === state.retL && Math.abs(d - state.retD) < 1e-6) ? " selected" : "";
+        const cls = tr && tr.hit ? "pass" : "fail";
+        h += `<td><div class="hm-cell ${cls}${sel}" data-l="${L}" data-d="${d}">${tr && tr.hit ? "✓" : "✕"}</div></td>`;
+      });
+      h += `</tr>`;
+    });
+    h += `</tbody></table>`;
+    card.innerHTML = h;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll(".hm-cell").forEach(cell => {
+    cell.addEventListener("click", () => {
+      state.retL = parseInt(cell.dataset.l, 10);
+      state.retD = parseFloat(cell.dataset.d);
+      renderRetrieval();
+    });
+  });
+
+  // Inspector panel for selected (L, depth)
+  const insp = document.getElementById("ret-inspector");
+  const fpTr = ret.methods.fp16.trials.find(t => t.L === state.retL && Math.abs(t.d - state.retD) < 1e-6);
+  const fpAudit = ret.methods.fp16.prefill_bytes_by_len[String(state.retL)];
+  const qAudit = ret.methods.chargedbits_v2_dualaxis.prefill_bytes_by_len[String(state.retL)];
+
+  let out = `<h3>Trial Inspector · ${esc(MODEL_LABELS[state.retModel])} · Context L=${state.retL} tokens · Depth ${Math.round(state.retD*100)}% · Expected Passkey: <code style="background:#EFF6FF;padding:2px 6px;border-radius:4px;color:var(--blue)">${esc(fpTr.expected)}</code></h3>`;
+  out += `<div class="note" style="margin-bottom:12px;">Post-Document-Prefill Audited KV-Cache at L=${state.retL}: <strong>FP16 = ${fmtBytes(fpAudit.fp16_bytes)}</strong> → <strong>Compressed (all 2.500 bpw methods) = ${fmtBytes(qAudit.stored_bytes)} (${qAudit.ratio.toFixed(2)}×, ${qAudit.bpw.toFixed(3)} bpw, ${qAudit.residual} residual tokens, live-tensor graph audit: ${qAudit.live_ok ? "PASS" : "FAIL"})</strong>.</div>`;
+  out += `<div class="reply-grid">`;
+  ["fp16", "kivi_2bit", "hadamard_1d_nf2_dualaxis", "chargedbits_v2_pure_hurwitz", "chargedbits_v2_dualaxis", "chargedbits_v2_pertoken", "group_nf2", "group_int2"].forEach(mk => {
+    const mv = ret.methods[mk];
+    if (!mv) return;
+    const tr = mv.trials.find(t => t.L === state.retL && Math.abs(t.d - state.retD) < 1e-6);
+    const [lbl, col] = METHOD_LABELS[mk] || [mk, "#334155"];
+    out += `<div class="reply-card" style="border-left-color:${col}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="font-size:13px">${esc(lbl)}</strong>
+        <span class="badge ${tr.hit ? "pass" : "fail"}">${tr.hit ? "EXACT MATCH" : "MISS"}</span>
+      </div>
+      <div class="mono-box">${esc(tr.reply || "(empty)")}</div>
+    </div>`;
+  });
+  out += `</div>`;
+  insp.innerHTML = out;
+}
+
+function renderGeneration() {
+  const gen = DATA.models[state.genModel].generation;
+  const pSeg = document.getElementById("gen-prompt-seg");
+  pSeg.innerHTML = "";
+  const pTitles = {
+    technical_kv_quantization: "1. Technical Systems",
+    multistep_arithmetic_reasoning: "2. Multi-Step Arithmetic",
+    reading_comprehension_extraction: "3. Reading Comprehension",
+  };
+  gen.prompts.forEach((pr, idx) => {
+    const b = document.createElement("button");
+    b.className = "seg-btn" + (idx === state.genPromptIdx ? " active" : "");
+    b.textContent = pTitles[pr.id] || pr.id;
+    b.onclick = () => { state.genPromptIdx = idx; renderGeneration(); };
+    pSeg.appendChild(b);
+  });
+
+  const pr = gen.prompts[state.genPromptIdx];
+  document.getElementById("gen-prompt-box").innerHTML = `<strong>Prompt (${pr.prompt_tokens} tokens):</strong>\n${esc(pr.user)}`;
+
+  const showMethods = ["fp16", "kivi_2bit", "hadamard_1d_nf2_dualaxis", "chargedbits_v2_pure_hurwitz", "chargedbits_v2_dualaxis", "group_nf2"];
+  let html = "";
+  showMethods.forEach(mk => {
+    const mv = pr.methods[mk];
+    if (!mv) return;
+    const [lbl, col] = METHOD_LABELS[mk] || [mk, "#334155"];
+    const divStr = mk === "fp16" ? "reference" : (mv.div === null ? "exact match!" : `tok@${mv.div}`);
+    html += `<div class="gen-card" style="border-top-color:${col}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:14px">${esc(lbl)}</strong>
+        <span style="font-family:var(--mono);font-size:11.5px;color:var(--muted)">ROUGE-L: <strong>${mv.rouge_l.toFixed(3)}</strong> · tokEM: <strong>${mv.tok_em.toFixed(1)}%</strong> · div: <strong>${divStr}</strong></span>
+      </div>
+      <div style="font-size:11.5px;color:var(--subtle);margin-top:4px;font-family:var(--mono)">
+        ${mv.gen_tokens} tok · block=${mv.comp_bpw.toFixed(3)} bpw · eff(w/ ${mv.res_tok} res)=${mv.eff_bpw.toFixed(3)} bpw
+      </div>
+      <div class="gen-text">${esc(mv.text)}</div>
+    </div>`;
+  });
+  document.getElementById("gen-cards").innerHTML = html;
+}
+
+// =========================================================================
+// TAB 4: LIVE IN-BROWSER 2.500 BPW QUANTIZER LAB (REAL Uint8 + Float16)
+// =========================================================================
+function toF16(val) {
+  // Exact IEEE-754 float16 rounding via Float32Array bit conversion
+  const clamped = Math.max(-65504, Math.min(65504, val));
+  const f32 = new Float32Array(1);
+  const u32 = new Uint32Array(f32.buffer);
+  f32[0] = clamped;
+  const x = u32[0];
+  const sign = (x >>> 31) & 1;
+  let exp = ((x >>> 23) & 0xFF) - 127;
+  let mant = x & 0x7FFFFF;
+  if (exp < -24) return 0.0;
+  if (exp < -14) {
+    const shift = -14 - exp;
+    const sub = Math.round((0x800000 | mant) / Math.pow(2, shift + 13));
+    return (sign ? -1 : 1) * sub * Math.pow(2, -24);
+  }
+  const hMant = Math.round(mant / 8192);
+  if (hMant === 1024) { exp += 1; return (sign ? -1 : 1) * Math.pow(2, exp); }
+  return (sign ? -1 : 1) * (1 + hMant / 1024) * Math.pow(2, exp);
+}
+
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function randn(rng) {
+  const u1 = Math.max(1e-12, rng());
+  const u2 = rng();
+  return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+}
+function kurtosis(arr) {
+  const n = arr.length;
+  let mean = 0; for (let i=0; i<n; i++) mean += arr[i]; mean /= n;
+  let m2 = 0, m4 = 0;
+  for (let i=0; i<n; i++) { const d = arr[i] - mean; const d2 = d*d; m2 += d2; m4 += d2*d2; }
+  m2 /= n; m4 /= n;
+  return m2 < 1e-12 ? 0 : m4 / (m2 * m2);
+}
+
+function runQuantizerLab() {
+  const biasScale = parseFloat(document.getElementById("sl-bias").value);
+  const spikeAmp = parseFloat(document.getElementById("sl-spike").value);
+  const sinkAmp = parseFloat(document.getElementById("sl-sink").value);
+  document.getElementById("lbl-bias").textContent = biasScale.toFixed(1) + "×";
+  document.getElementById("lbl-spike").textContent = spikeAmp.toFixed(0) + "×";
+  document.getElementById("lbl-sink").textContent = sinkAmp.toFixed(0) + "×";
+
+  const T = 64, D = 64, N = T * D;
+  const rng = mulberry32(20261229);
+  // Build synthetic Qwen-like post-RoPE Key matrix K[T][D]
+  const K = new Float64Array(N);
+  const chBias = new Float64Array(D);
+  const outlierCh = new Set([3, 19, 41, 57]);
+  for (let d=0; d<D; d++) {
+    chBias[d] = (outlierCh.has(d) ? biasScale * 2.5 : biasScale * 0.4) * (rng() < 0.5 ? 1 : -1);
+  }
+  for (let t=0; t<T; t++) {
+    for (let d=0; d<D; d++) {
+      let v = chBias[d] + randn(rng);
+      if (outlierCh.has(d) && t % 17 === 5) v += (rng() < 0.5 ? 1 : -1) * spikeAmp;
+      if (t === 0 && d % 8 === 0) v += (rng() < 0.5 ? 1 : -1) * sinkAmp;
+      K[t * D + d] = v;
+    }
+  }
+  // Query Q[16][D]
+  const Q = new Float64Array(16 * D);
+  for (let i=0; i<Q.length; i++) Q[i] = randn(rng) * 0.25;
+
+  const M = DATA.sandbox_constants.m_had_64;
+  const CB = DATA.sandbox_constants.hurwitz_256;
+  const L1D = DATA.sandbox_constants.lloyd_1d;
+
+  // Measure raw per-token kurtosis vs post-M_64 per-channel kurtosis
+  const rawKurts = [], rotKurts = [];
+  for (let t=0; t<T; t++) rawKurts.push(kurtosis(K.subarray(t*D, (t+1)*D)));
+  for (let d=0; d<D; d++) {
+    const col = new Float64Array(T);
+    let mu = 0; for (let t=0; t<T; t++) { col[t] = K[t*D+d]; mu += col[t]; } mu /= T;
+    const rot = new Float64Array(T);
+    for (let r=0; r<64; r++) {
+      let s = 0; const mr = M[r];
+      for (let c=0; c<64; c++) s += mr[c] * (col[c] - mu);
+      rot[r] = s;
+    }
+    rotKurts.push(kurtosis(rot));
+  }
+  rawKurts.sort((a,b)=>a-b); rotKurts.sort((a,b)=>a-b);
+  const medRawK = rawKurts[32], medRotK = rotKurts[32];
+
+  // Physical byte budgets: 64*64 = 4096 elems -> FP16 = 8192 B, all 2.500 bpw methods = 1280 B (1024 B uint8 + 256 B fp16)
+  // 1. Group-INT2 (per-token G=32, sym 4-lvl)
+  const K_int2 = new Float64Array(N);
+  const codes_int2 = new Uint8Array(N / 4);
+  for (let g=0; g<N/32; g++) {
+    let amax = 0;
+    for (let i=0; i<32; i++) amax = Math.max(amax, Math.abs(K[g*32+i]));
+    const a16 = toF16(amax);
+    const step = a16 > 0 ? a16 / 1.5 : 1;
+    for (let i=0; i<32; i++) {
+      const q = a16 > 0 ? Math.max(0, Math.min(3, Math.round(K[g*32+i]/step + 1.5))) : 0;
+      codes_int2[g*8 + (i>>2)] |= (q << ((i & 3)*2));
+      K_int2[g*32+i] = a16 > 0 ? (q - 1.5) * step : 0;
+    }
+  }
+
+  // 2. Group-NF2 (per-token G=32, Lloyd-Max 1D)
+  const K_nf2 = new Float64Array(N);
+  for (let g=0; g<N/32; g++) {
+    let s2 = 0; for (let i=0; i<32; i++) s2 += K[g*32+i]**2;
+    const r16 = toF16(Math.sqrt(s2/32));
+    for (let i=0; i<32; i++) {
+      const x = r16 > 0 ? K[g*32+i]/r16 : 0;
+      let bi = 0, bd = 1e9;
+      for (let k=0; k<4; k++) { const d = Math.abs(x - L1D[k]); if (d < bd) { bd = d; bi = k; } }
+      K_nf2[g*32+i] = L1D[bi] * r16;
+    }
+  }
+
+  // 3. KIVI-2bit (per-channel K along T=64, asym min-max)
+  const K_kivi = new Float64Array(N);
+  for (let d=0; d<D; d++) {
+    let mn = 1e9, mx = -1e9;
+    for (let t=0; t<T; t++) { const v = K[t*D+d]; if (v<mn) mn=v; if (v>mx) mx=v; }
+    const mn16 = toF16(mn), sc16 = toF16((mx - mn16)/3.0);
+    for (let t=0; t<T; t++) {
+      const q = sc16 > 0 ? Math.max(0, Math.min(3, Math.round((K[t*D+d] - mn16)/sc16))) : 0;
+      K_kivi[t*D+d] = sc16 > 0 ? q * sc16 + mn16 : mn16;
+    }
+  }
+
+  // 4. Hadamard + 1D NF2 (per-channel K along T=64, M_64 + 1D Lloyd-Max + 2-step W.proj)
+  const K_h1d = new Float64Array(N);
+  // 5. ChargedBits-v2 Pure Hurwitz-4D (per-channel K along T=64, M_64 + 256 Hurwitz 4D + 2-step W.proj)
+  const K_hur = new Float64Array(N);
+  const codes_hur = new Uint8Array(D * 16); // exact 1024 uint8 bytes!
+
+  for (let d=0; d<D; d++) {
+    let mu = 0; for (let t=0; t<T; t++) mu += K[t*D+d];
+    const mu16 = toF16(mu / T);
+    const z = new Float64Array(64);
+    let s2 = 0;
+    for (let r=0; r<64; r++) {
+      let acc = 0; const mr = M[r];
+      for (let c=0; c<64; c++) acc += mr[c] * (K[c*D+d] - mu16);
+      z[r] = acc; s2 += acc * acc;
+    }
+    const rms = Math.sqrt(s2 / 64);
+
+    // Hadamard + 1D NF2
+    let xi1 = rms > 1e-7 ? rms : 1;
+    const chat1 = new Float64Array(64);
+    for (let it=0; it<2; it++) {
+      let num = 0, den = 1e-12;
+      for (let i=0; i<64; i++) {
+        const zn = z[i] / xi1;
+        let bi = 0, bd = 1e9;
+        for (let k=0; k<4; k++) { const dd = Math.abs(zn - L1D[k]); if (dd < bd) { bd = dd; bi = k; } }
+        chat1[i] = L1D[bi]; num += z[i]*chat1[i]; den += chat1[i]*chat1[i];
+      }
+      xi1 = Math.max(1e-7, num / den);
+    }
+    const xi1_16 = toF16(rms > 1e-7 ? xi1 : 0);
+    for (let c=0; c<64; c++) {
+      let acc = 0;
+      for (let r=0; r<64; r++) acc += M[r][c] * (chat1[r] * xi1_16);
+      K_h1d[c*D+d] = acc + mu16;
+    }
+
+    // ChargedBits-v2 Pure Hurwitz-4D
+    let xi4 = rms > 1e-7 ? rms : 1;
+    const chat4 = new Float64Array(64);
+    for (let it=0; it<2; it++) {
+      let num = 0, den = 1e-12;
+      for (let b=0; b<16; b++) {
+        const z0=z[b*4]/xi4, z1=z[b*4+1]/xi4, z2=z[b*4+2]/xi4, z3=z[b*4+3]/xi4;
+        let bestK = 0, bestD = 1e18;
+        for (let k=0; k<256; k++) {
+          const ck = CB[k];
+          const dd = (z0-ck[0])**2 + (z1-ck[1])**2 + (z2-ck[2])**2 + (z3-ck[3])**2;
+          if (dd < bestD) { bestD = dd; bestK = k; }
+        }
+        codes_hur[d*16 + b] = bestK;
+        const ck = CB[bestK];
+        for (let j=0; j<4; j++) {
+          chat4[b*4+j] = ck[j];
+          num += z[b*4+j] * ck[j];
+          den += ck[j] * ck[j];
+        }
+      }
+      xi4 = Math.max(1e-7, num / den);
+    }
+    const xi4_16 = toF16(rms > 1e-7 ? xi4 : 0);
+    for (let c=0; c<64; c++) {
+      let acc = 0;
+      for (let r=0; r<64; r++) acc += M[r][c] * (chat4[r] * xi4_16);
+      K_hur[c*D+d] = acc + mu16;
+    }
+  }
+
+  // Evaluate metrics against true K and true Q @ K^T attention logits
+  let kNorm2 = 0; for (let i=0; i<N; i++) kNorm2 += K[i]*K[i];
+  const S_true = new Float64Array(16 * T);
+  let sNorm2 = 0;
+  for (let q=0; q<16; q++) for (let t=0; t<T; t++) {
+    let dot = 0; for (let d=0; d<D; d++) dot += Q[q*D+d] * K[t*D+d];
+    S_true[q*T+t] = dot; sNorm2 += dot*dot;
+  }
+
+  function score(Khat) {
+    let errK = 0; for (let i=0; i<N; i++) errK += (K[i] - Khat[i])**2;
+    let errS = 0, dotS = 0, shNorm2 = 0;
+    for (let q=0; q<16; q++) for (let t=0; t<T; t++) {
+      let dot = 0; for (let d=0; d<D; d++) dot += Q[q*D+d] * Khat[t*D+d];
+      const tr = S_true[q*T+t];
+      errS += (tr - dot)**2; dotS += tr * dot; shNorm2 += dot * dot;
+    }
+    return {
+      relK: errK / kNorm2,
+      relS: errS / sNorm2,
+      cosS: dotS / (Math.sqrt(sNorm2 * shNorm2) + 1e-12),
+    };
+  }
+
+  const rows = [
+    ["Group-INT2 (zero-less sym)", "#94A3B8", score(K_int2), codes_int2.byteLength + 256],
+    ["Group-NF2 (Lloyd-Max)", "#64748B", score(K_nf2), 1024 + 256],
+    ["KIVI-2bit (ICML'24)", "#DC2626", score(K_kivi), 1024 + 256],
+    ["Hadamard + 1D NF2 (ablation)", "#D97706", score(K_h1d), 1024 + 256],
+    ["ChargedBits-v2 Pure Hurwitz-4D (0 VQ)", "#0D9488", score(K_hur), codes_hur.byteLength + 256],
+  ];
+  const maxRelK = Math.max(...rows.map(r => r[2].relK), 0.05);
+
+  document.getElementById("lab-kurtosis").innerHTML =
+    `Live Kurtosis Telemetry (<code>HasKurtosisBound</code>): Raw per-token median kurtosis = <strong>${medRawK.toFixed(2)}</strong> → After centering + <code>M_64</code> Walsh-Hadamard = <strong style="color:var(--teal)">${medRotK.toFixed(2)}</strong> (sub-Gaussian ≤ 3.0) · Physical RAM: <strong>8,192 B (FP16) → 1,280 B (1,024 B uint8 + 256 B fp16 = exact 2.500 bpw, 6.40×)</strong>.`;
+
+  let html = `<thead><tr><th>Method (Exact 2.500 bpw)</th><th>Physical Bytes</th><th>Key Rel-MSE (↓)</th><th>Attention QKᵀ Rel-MSE (↓)</th><th>QKᵀ Cosine (↑)</th><th style="width:22%">Error Bar</th></tr></thead><tbody>`;
+  rows.forEach(([name, col, sc, nbytes], idx) => {
+    const cls = idx === 4 ? "hl-teal" : "";
+    const pct = Math.min(100, (sc.relK / maxRelK) * 100);
+    html += `<tr class="${cls}">
+      <td>${esc(name)}</td>
+      <td>${nbytes.toLocaleString()} B (6.40×)</td>
+      <td>${sc.relK.toFixed(5)}</td>
+      <td>${sc.relS.toFixed(5)}</td>
+      <td>${sc.cosS.toFixed(5)}</td>
+      <td><div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${col}"></div></div></td>
+    </tr>`;
+  });
+  html += `</tbody>`;
+  document.getElementById("lab-table").innerHTML = html;
+}
+
+async function init() {
+  const resp = await fetch("data.json");
+  DATA = await resp.json();
+
+  buildModelSeg("wt-model-seg", state.wtModel, m => { state.wtModel = m; renderWTTable(); });
+  document.querySelectorAll("#wt-scope-seg .seg-btn").forEach(b => {
+    b.onclick = () => {
+      state.wtScope = b.dataset.scope;
+      document.querySelectorAll("#wt-scope-seg .seg-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      renderWTTable();
+    };
+  });
+  renderWTTable();
+
+  buildModelSeg("ret-model-seg", state.retModel, m => { state.retModel = m; renderRetrieval(); });
+  renderRetrieval();
+
+  buildModelSeg("gen-model-seg", state.genModel, m => { state.genModel = m; renderGeneration(); });
+  renderGeneration();
+
+  ["sl-bias","sl-spike","sl-sink"].forEach(id => {
+    document.getElementById(id).addEventListener("input", runQuantizerLab);
+  });
+  runQuantizerLab();
+}
+init();
+</script>
+</body>
+</html>

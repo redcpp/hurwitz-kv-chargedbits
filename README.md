@@ -1,5 +1,7 @@
 # Hurwitz-4D Physical KV-Cache Compression (`ChargedBits-v2`)
 
+**[Interactive Hugging Face Space (60-Trial Explorer + Live 2.500 bpw Lab)](https://huggingface.co/spaces/redcpp/hurwitz-kv-chargedbits)** · **[Red-Team Audit (`APPROVED`)](audit/RED_TEAM_AUDIT.md)** · **[ADR-0001](docs/decisions/0001-supersede-chargedbits-v2-hurwitz4d.md)**
+
 Unconditional, zero-shot, byte-exact **`2.500 bits/element` (`6.40×` KV-cache memory compression vs. FP16)** across the **`Qwen2.5-Instruct` scaling curve (`0.5B`, `1.5B`, `3B`)** and a cross-architecture **Llama-family control (`HuggingFaceTB/SmolLM2-1.7B-Instruct`, `attention_bias=False`, 32 MHA KV heads)** on Apple Silicon (`MPS`, `float16`).
 
 Evaluated against canonical same-budget (`2.500 bpw`) baselines: **`Group-INT2`**, true Gaussian Lloyd-Max **`Group-NF2`**, **`KIVI-2bit`** (ICML 2024), legacy **`ChargedBits-v0`**, and a controlled **`Hadamard + 1D NF2`** ablation isolating the marginal contribution of the **4D Hurwitz integer quaternion lattice ($D_4$)** on top of orthogonal rotation.

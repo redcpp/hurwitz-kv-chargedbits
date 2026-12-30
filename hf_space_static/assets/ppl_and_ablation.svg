@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 580" width="1360" height="580" role="img" aria-label="WikiText-2 Compressed-Chunks Delta-PPL and KL Divergence at Exact 2.500 bpw">
+<defs><style>text { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #0F172A; } .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; } .num { font-variant-numeric: tabular-nums; }</style></defs>
+<rect width="1360" height="580" fill="#FFFFFF" rx="12"/>
+
+<text x="36" y="42" font-size="22" font-weight="700" fill="#0F172A">WikiText-2 Quality Degradation at Exact 2.500 bpw (6.40× KV-Cache Compression)</text>
+<text x="36" y="66" font-size="13.5" fill="#475569">Causal streaming (4×1024 tokens, chunks 1..15 excluding cold-start Chunk 0) · Lower is better · Decomposes Hadamard rotation vs. 4D Hurwitz quaternion lattice</text>
+<rect x="36.0" y="88.0" width="12" height="12" rx="3" fill="#DC2626"/>
+<text x="54.0" y="98.0" font-size="12.5" font-weight="600" fill="#0F172A">KIVI-2bit (ICML&#x27;24)</text>
+<rect x="231.0" y="88.0" width="12" height="12" rx="3" fill="#D97706"/>
+<text x="249.0" y="98.0" font-size="12.5" font-weight="600" fill="#0F172A">Hadamard + 1D NF2 (ablation)</text>
+<rect x="496.0" y="88.0" width="12" height="12" rx="3" fill="#0D9488"/>
+<text x="514.0" y="98.0" font-size="12.5" font-weight="600" fill="#0F172A">ChargedBits-v2 Pure Hurwitz (0 VQ)</text>
+<rect x="811.0" y="88.0" width="12" height="12" rx="3" fill="#1D4ED8"/>
+<text x="829.0" y="98.0" font-size="12.5" font-weight="600" fill="#0F172A">ChargedBits-v2 Hurwitz-4D VQ</text>
+<rect x="36" y="122" width="632" height="404" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="56" y="152" font-size="14.5" font-weight="700" fill="#0F172A">Relative PPL Increase vs. FP16 (%, chunks 1..15)</text>
+<line x1="94" y1="470.0" x2="648" y2="470.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray=""/>
+<text x="86" y="474.0" text-anchor="end" font-size="11" class="num" fill="#64748B">0%</text>
+<line x1="94" y1="410.8" x2="648" y2="410.8" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="86" y="414.8" text-anchor="end" font-size="11" class="num" fill="#64748B">14%</text>
+<line x1="94" y1="351.6" x2="648" y2="351.6" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="86" y="355.6" text-anchor="end" font-size="11" class="num" fill="#64748B">28%</text>
+<line x1="94" y1="292.4" x2="648" y2="292.4" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="86" y="296.4" text-anchor="end" font-size="11" class="num" fill="#64748B">42%</text>
+<line x1="94" y1="233.2" x2="648" y2="233.2" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="86" y="237.2" text-anchor="end" font-size="11" class="num" fill="#64748B">56%</text>
+<line x1="94" y1="174.0" x2="648" y2="174.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="86" y="178.0" text-anchor="end" font-size="11" class="num" fill="#64748B">70%</text>
+<rect x="105.1" y="229.5" width="24.6" height="240.5" rx="3" fill="#DC2626"/>
+<text x="117.4" y="224.5" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+56.9</text>
+<rect x="135.7" y="405.8" width="24.6" height="64.2" rx="3" fill="#D97706"/>
+<text x="148.0" y="400.8" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+15.2</text>
+<rect x="166.2" y="404.5" width="24.6" height="65.5" rx="3" fill="#0D9488"/>
+<text x="178.5" y="390.5" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+15.5</text>
+<rect x="196.8" y="385.5" width="24.6" height="84.5" rx="3" fill="#1D4ED8"/>
+<text x="209.1" y="380.5" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+20.0</text>
+<text x="163.2" y="490.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Qwen2.5-0.5B</text>
+<text x="163.2" y="506.0" text-anchor="middle" font-size="10" class="num" fill="#64748B">FP16: 14.89</text>
+<rect x="243.6" y="376.9" width="24.6" height="93.1" rx="3" fill="#DC2626"/>
+<text x="255.9" y="371.9" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+22.0</text>
+<rect x="274.2" y="428.2" width="24.6" height="41.8" rx="3" fill="#D97706"/>
+<text x="286.5" y="423.2" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+9.9</text>
+<rect x="304.8" y="435.3" width="24.6" height="34.7" rx="3" fill="#0D9488"/>
+<text x="317.0" y="421.3" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+8.2</text>
+<rect x="335.3" y="431.9" width="24.6" height="38.1" rx="3" fill="#1D4ED8"/>
+<text x="347.6" y="426.9" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+9.0</text>
+<text x="301.8" y="490.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Qwen2.5-1.5B</text>
+<text x="301.8" y="506.0" text-anchor="middle" font-size="10" class="num" fill="#64748B">FP16: 10.19</text>
+<rect x="382.1" y="393.3" width="24.6" height="76.7" rx="3" fill="#DC2626"/>
+<text x="394.4" y="388.3" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+18.1</text>
+<rect x="412.7" y="428.3" width="24.6" height="41.7" rx="3" fill="#D97706"/>
+<text x="425.0" y="423.3" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+9.9</text>
+<rect x="443.2" y="435.2" width="24.6" height="34.8" rx="3" fill="#0D9488"/>
+<text x="455.5" y="421.2" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+8.2</text>
+<rect x="473.8" y="441.6" width="24.6" height="28.4" rx="3" fill="#1D4ED8"/>
+<text x="486.1" y="436.6" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+6.7</text>
+<text x="440.2" y="490.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Qwen2.5-3B</text>
+<text x="440.2" y="506.0" text-anchor="middle" font-size="10" class="num" fill="#64748B">FP16: 8.88</text>
+<rect x="520.6" y="352.0" width="24.6" height="118.0" rx="3" fill="#DC2626"/>
+<text x="532.9" y="347.0" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+27.9</text>
+<rect x="551.2" y="413.5" width="24.6" height="56.5" rx="3" fill="#D97706"/>
+<text x="563.5" y="408.5" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+13.4</text>
+<rect x="581.8" y="418.4" width="24.6" height="51.6" rx="3" fill="#0D9488"/>
+<text x="594.0" y="404.4" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+12.2</text>
+<rect x="612.3" y="420.2" width="24.6" height="49.8" rx="3" fill="#1D4ED8"/>
+<text x="624.6" y="415.2" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">+11.8</text>
+<text x="578.8" y="490.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">SmolLM2-1.7B (Llama)</text>
+<text x="578.8" y="506.0" text-anchor="middle" font-size="10" class="num" fill="#64748B">FP16: 9.14</text>
+<rect x="692" y="122" width="632" height="404" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="712" y="152" font-size="14.5" font-weight="700" fill="#0F172A">Next-Token KL(FP16 ‖ Quant) Divergence (chunks 1..15)</text>
+<line x1="750" y1="470.0" x2="1304" y2="470.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray=""/>
+<text x="742" y="474.0" text-anchor="end" font-size="11" class="num" fill="#64748B">0.00</text>
+<line x1="750" y1="410.8" x2="1304" y2="410.8" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="742" y="414.8" text-anchor="end" font-size="11" class="num" fill="#64748B">0.12</text>
+<line x1="750" y1="351.6" x2="1304" y2="351.6" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="742" y="355.6" text-anchor="end" font-size="11" class="num" fill="#64748B">0.24</text>
+<line x1="750" y1="292.4" x2="1304" y2="292.4" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="742" y="296.4" text-anchor="end" font-size="11" class="num" fill="#64748B">0.36</text>
+<line x1="750" y1="233.2" x2="1304" y2="233.2" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="742" y="237.2" text-anchor="end" font-size="11" class="num" fill="#64748B">0.48</text>
+<line x1="750" y1="174.0" x2="1304" y2="174.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="742" y="178.0" text-anchor="end" font-size="11" class="num" fill="#64748B">0.60</text>
+<rect x="761.1" y="237.1" width="24.6" height="232.9" rx="3" fill="#DC2626"/>
+<text x="773.4" y="232.1" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.472</text>
+<rect x="791.7" y="391.3" width="24.6" height="78.7" rx="3" fill="#D97706"/>
+<text x="804.0" y="386.3" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.160</text>
+<rect x="822.2" y="394.9" width="24.6" height="75.1" rx="3" fill="#0D9488"/>
+<text x="834.5" y="380.9" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.152</text>
+<rect x="852.8" y="384.6" width="24.6" height="85.4" rx="3" fill="#1D4ED8"/>
+<text x="865.1" y="379.6" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.173</text>
+<text x="819.2" y="490.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Qwen2.5-0.5B</text>
+<text x="819.2" y="506.0" text-anchor="middle" font-size="10" class="num" fill="#64748B">FP16: 14.89</text>
+<rect x="899.6" y="371.7" width="24.6" height="98.3" rx="3" fill="#DC2626"/>
+<text x="911.9" y="366.7" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.199</text>
+<rect x="930.2" y="422.2" width="24.6" height="47.8" rx="3" fill="#D97706"/>
+<text x="942.5" y="417.2" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.097</text>
+<rect x="960.8" y="426.9" width="24.6" height="43.1" rx="3" fill="#0D9488"/>
+<text x="973.0" y="412.9" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.087</text>
+<rect x="991.3" y="425.3" width="24.6" height="44.7" rx="3" fill="#1D4ED8"/>
+<text x="1003.6" y="420.3" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.091</text>
+<text x="957.8" y="490.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Qwen2.5-1.5B</text>
+<text x="957.8" y="506.0" text-anchor="middle" font-size="10" class="num" fill="#64748B">FP16: 10.19</text>
+<rect x="1038.1" y="385.2" width="24.6" height="84.8" rx="3" fill="#DC2626"/>
+<text x="1050.4" y="380.2" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.172</text>
+<rect x="1068.7" y="413.5" width="24.6" height="56.5" rx="3" fill="#D97706"/>
+<text x="1081.0" y="408.5" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.115</text>
+<rect x="1099.2" y="425.3" width="24.6" height="44.7" rx="3" fill="#0D9488"/>
+<text x="1111.5" y="420.3" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.091</text>
+<rect x="1129.8" y="427.5" width="24.6" height="42.5" rx="3" fill="#1D4ED8"/>
+<text x="1142.1" y="422.5" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.086</text>
+<text x="1096.2" y="490.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Qwen2.5-3B</text>
+<text x="1096.2" y="506.0" text-anchor="middle" font-size="10" class="num" fill="#64748B">FP16: 8.88</text>
+<rect x="1176.6" y="325.9" width="24.6" height="144.1" rx="3" fill="#DC2626"/>
+<text x="1188.9" y="320.9" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.292</text>
+<rect x="1207.2" y="398.1" width="24.6" height="71.9" rx="3" fill="#D97706"/>
+<text x="1219.5" y="393.1" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.146</text>
+<rect x="1237.8" y="407.2" width="24.6" height="62.8" rx="3" fill="#0D9488"/>
+<text x="1250.0" y="393.2" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.127</text>
+<rect x="1268.3" y="408.0" width="24.6" height="62.0" rx="3" fill="#1D4ED8"/>
+<text x="1280.6" y="403.0" text-anchor="middle" font-size="9.5" font-weight="700" class="num" fill="#0F172A">0.126</text>
+<text x="1234.8" y="490.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">SmolLM2-1.7B (Llama)</text>
+<text x="1234.8" y="506.0" text-anchor="middle" font-size="10" class="num" fill="#64748B">FP16: 9.14</text>
+<text x="36" y="564" font-size="11" fill="#64748B">Source: results/benchmark_results_audited.json (Apple M4 MPS, float16, exact physical uint8+fp16 storage = 2.500 bpw; Group-INT2/NF2 omitted for scale as they collapse to +218%..+353,000%)</text>
+</svg>
