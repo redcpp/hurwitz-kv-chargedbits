@@ -1,0 +1,44 @@
+{
+  "title": "Hurwitz-4D Quaternion Lattice Physical KV-Cache Compression at Exact 2.500 Bits per Element: Zero-Calibration Architecture, Controlled Rotation-vs.-Lattice Ablations, and Byte-Audited Evaluation Across Four Real LLMs",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-31",
+  "version": "0.2.0",
+  "access_right": "open",
+  "license": "mit",
+  "creators": [
+    {
+      "name": "Anaya-Mancilla, Diego Said"
+    }
+  ],
+  "description": "Standalone preprint and reference physical-storage implementation for ChargedBits-v2, an unconditional, zero-calibration, byte-exact 2.500 bits/element (20 bytes per 64 elements; 6.40x KV-cache compression vs. FP16) compressor grounded in the 4D Hurwitz integer quaternion lattice (D4). Combines dual-axis equipotential centering (FP16, 2 B), zero-parameter coprime-signed Walsh-Hadamard mixing M_64 (driving empirical block kurtosis to ≤ 2.90), 256-state 4D Hurwitz-lattice quantization (16 B uint8; both pure algebraic 5-shell with zero VQ training and synthetic N(0,I_4) VQ), and two-step zero-shrinkage Euclidean shape-gain projection (FP16, 2 B) with reversible nibble bijection Gamma in S_256. Audited across Qwen2.5-Instruct (0.5B, 1.5B, 3B) and Llama-family SmolLM2-1.7B-Instruct with controlled Hadamard+1D NF2 ablations: cuts Qwen2.5-3B WikiText-2 Delta-PPL by 2.70x vs. KIVI-2bit (-32.0% vs. Hadamard+1D) and raises 60-trial 1K-4K exact passkey retrieval from 50.0% (KIVI) and 68.3% (Hadamard+1D) to 81.7% (Pure Hurwitz) and 83.3% (Hurwitz-4D VQ), compressing SmolLM2-1.7B's 4K KV-cache from 805.3 MB to 125.8 MB. Verified by 167 formal tests and a two-round independent red-team audit (APPROVED).",
+  "keywords": [
+    "KV-cache compression",
+    "Hurwitz quaternion lattice",
+    "D4 lattice",
+    "vector quantization",
+    "Hadamard rotation",
+    "Large Language Models",
+    "long-context inference",
+    "KIVI",
+    "2-bit quantization",
+    "PyTorch"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf",
+      "relation": "isIdenticalTo",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://huggingface.co/spaces/redcpp/hurwitz-kv-chargedbits",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/redcpp/hurwitz-kv-chargedbits",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}

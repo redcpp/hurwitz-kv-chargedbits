@@ -5,3 +5,4 @@ __pycache__/
 .hypothesis/
 *.tmp
 .DS_Store
+paper/build/

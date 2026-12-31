@@ -1,0 +1,636 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.85in,headheight=20pt,headsep=12pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx,multirow}
+\usepackage{flafter}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\linespread{1.00}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hyphens]{url}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!60!black,
+  pdftitle={Hurwitz-4D Quaternion Lattice Physical KV-Cache Compression at Exact 2.500 Bits per Element: Zero-Calibration Architecture, Controlled Rotation-vs.-Lattice Ablations, and Byte-Audited Evaluation Across Four Real LLMs},
+  pdfauthor={Diego Said Anaya-Mancilla}
+]{hyperref}
+
+% Palette matching vector figures
+\definecolor{slatebg}{HTML}{F8FAFC}
+\definecolor{slateborder}{HTML}{CBD5E1}
+\definecolor{slatehead}{HTML}{64748B}
+\definecolor{accentblue}{HTML}{1D4ED8}
+\definecolor{accentteal}{HTML}{0D9488}
+\definecolor{inkdark}{HTML}{0F172A}
+
+% Camera-ready running headers (muted on pages 2+, clean plain page 1)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{slatehead}\textit{Hurwitz-4D Physical KV-Cache Compression (2.500 bpw)}}
+\fancyhead[R]{\footnotesize\color{slatehead}Anaya-Mancilla}
+\fancyfoot[C]{\footnotesize\color{slatehead}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{slateborder}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\footnotesize\color{slatehead}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% Clean academic section spacing
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-1.95ex \@plus -0.4ex \@minus -0.2ex}%
+  {0.78ex \@plus 0.15ex}%
+  {\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.45ex \@plus -0.35ex \@minus -0.15ex}%
+  {0.55ex \@plus 0.12ex}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {0.8ex \@plus 0.25ex \@minus -0.1ex}%
+  {-0.8em}%
+  {\normalfont\normalsize\bfseries}}
+\makeatother
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 2pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{5pt plus 2pt minus 1pt}%
+}
+
+\setlist[itemize]{leftmargin=1.45em,itemsep=1.0pt,topsep=2.0pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.75em,itemsep=1.0pt,topsep=2.0pt,parsep=0pt}
+\setlength{\textfloatsep}{8.5pt plus 2pt minus 2pt}
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+
+% Subtle slate-tinted callout box (zero external box-package dependencies)
+\newcommand{\calloutbox}[3][accentblue]{%
+  \par\vspace{4pt}\noindent%
+  \setlength{\fboxsep}{7pt}%
+  \setlength{\fboxrule}{0.6pt}%
+  \fcolorbox{slateborder}{slatebg}{%
+    \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}%
+      \small\textcolor{#1}{\textbf{#2}}\par\vspace{2.5pt}%
+      \color{inkdark}#3%
+    \end{minipage}%
+  }\par\vspace{5pt}%
+}
+
+% Theorem and structural environments
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+% Mathematical macros
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\NN}{\mathcal{N}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+
+\renewenvironment{abstract}{%
+  \small\begin{center}\bfseries Abstract\end{center}\vspace{-0.6em}\list{}{%
+    \setlength{\leftmargin}{0.18in}\setlength{\rightmargin}{\leftmargin}%
+  }\item\relax}{\endlist\vspace{0.1em}}
+
+\title{\vspace{-3.2em}\textbf{\Large Hurwitz-4D Quaternion Lattice Physical KV-Cache Compression\\[2pt]
+at Exact 2.500 Bits per Element:}\\[4pt]
+\normalsize\bfseries Zero-Calibration Architecture, Controlled Rotation-vs.-Lattice Ablations,\\
+and Byte-Audited Evaluation Across Four Real LLMs\vspace{-0.6em}}
+
+\author{Diego Said Anaya-Mancilla\\[2pt]
+{\footnotesize
+\href{https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf}{\code{diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf}}
+\;\textbar\;
+\href{https://github.com/redcpp/hurwitz-kv-chargedbits}{\code{github.com/redcpp/hurwitz-kv-chargedbits}}
+\;\textbar\;
+\href{https://huggingface.co/spaces/redcpp/hurwitz-kv-chargedbits}{\code{HF Space}}}}
+
+\date{\small Preprint \textperiodcentered\ December 31, 2026\vspace{-1.2em}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+Long-context inference in autoregressive Large Language Models (LLMs) is capacity-bound by the Key-Value (KV) cache, motivating 2-bit compression schemes that operate zero-shot without calibration datasets or model retraining. While asymmetric dual-axis quantization (\code{KIVI-2bit}) mitigates channel-wise Key outliers, its uniform 4-level min-max grid wastes dynamic range on extreme block spikes and leaves the geometry of rotated Gaussian blocks unexploited. We introduce \code{ChargedBits-v2}, a zero-calibration, byte-exact \textbf{$2.500\text{ bits/element}$ ($20\text{ bytes}/64\text{ elements}$, $6.40\times$ vs.\ FP16)} physical KV-cache compressor grounded in the densest 4-dimensional lattice $D_4$ (Hurwitz integer quaternions $\HH = \ZZ^4 \cup (\ZZ+\tfrac{1}{2})^4$). Every 64-element block undergoes (i)~dual-axis equipotential centering ($\mu \in \mathrm{FP16}$, $2\text{ B}$), (ii)~zero-parameter incoherent orthogonal mixing $M_{64} = H_{64} D_s P_{\text{move\_q}}$ driving block kurtosis from $4\text{--}10+$ down to $\le 2.90$, (iii)~256-state 4D Hurwitz-lattice quantization ($16\text{ B}$ \code{uint8}, either pure algebraic 5-shell with zero vector-quantization training or refined purely on synthetic isotropic $\NN(0, I_4)$), and (iv)~two-step Euclidean shape-gain scale projection ($\xi \in \mathrm{FP16}$, $2\text{ B}$) paired with a reversible nibble bijection $\Gamma \in S_{256}$.
+
+We document our initial Stage-Gate~1 \code{ChargedBits-v0} failure ($3.84\times$ worse Key MSE than \code{KIVI-2bit} on biased \code{Qwen2.5} keys) and its $7.30\times$ recovery, then audit \code{ChargedBits-v2} in real physical \code{uint8}+\code{float16} PyTorch/MPS storage across the \code{Qwen2.5-Instruct} scaling curve (\code{0.5B}, \code{1.5B}, \code{3B}) and a cross-architecture Llama-family control (\code{SmolLM2-1.7B-Instruct}, \code{attention\_bias=False}, 32 MHA KV heads). To isolate the marginal value of the 4D $D_4$ lattice from orthogonal rotation, we evaluate an identical-budget \code{hadamard\_1d\_nf2\_dualaxis} ablation. On WikiText-2 (\code{chunks 1..15}), pure algebraic Hurwitz-4D lowers next-token KL divergence against \emph{both} \code{KIVI-2bit} ($1.90{\times}\text{--}3.10{\times}$) and \code{Hadamard+1D NF2} on $4/4$ models; on \code{Qwen2.5-3B}, \code{ChargedBits-v2 DualAxis} cuts $\Delta\mathrm{PPL}$ by $2.70\times$ vs.\ \code{KIVI-2bit} ($+0.5962$ vs.\ $+1.6119$) and $-32.0\%$ beyond \code{Hadamard+1D NF2} ($+0.8771$). Across 60 long-context exact 6-digit passkey retrieval trials ($L \in \{1024, 2048, 4096\}$, $100\%$ document KV compressed before question arrival, $0$ residual), accuracy rises monotonically from $0/60$ ($0.0\%$, \code{INT2/NF2}) and $30/60$ ($50.0\%$, \code{KIVI-2bit}) to $41/60$ ($68.3\%$, \code{Hadamard+1D}), $49/60$ ($81.7\%$, \code{Pure Hurwitz-4D}), and $50/60$ ($83.3\%$, \code{Hurwitz-4D VQ}), compressing \code{SmolLM2-1.7B}'s 4K KV-cache from $805.3\text{ MB}$ to $125.8\text{ MB}$ while bias-free \code{PerToken 4D} reaches $15/15$ ($100.0\%$). All code, 167 formal tests, and a two-round red-team audit (\code{APPROVED}, $0$ open blocking/major findings) are released under the MIT license.
+\end{abstract}
+
+\vspace{0.15em}
+\noindent{\footnotesize\textbf{arXiv Categories:} \code{cs.LG}, \code{cs.CL}, \code{cs.AR}.\quad
+\textbf{Keywords:} KV-cache compression, Hurwitz quaternion lattice ($D_4$), vector quantization, Hadamard rotation, KIVI, physical memory audit, long-context inference.}
+
+\calloutbox[accentblue]{Key Findings \& Upfront Systems Scope}{%
+\textbf{Physical Storage \& Fidelity:} All compressed baselines and \code{ChargedBits-v2} variants occupy an identical, live-audited \textbf{$2.500\text{ bpw}$ ($20\text{ B}/64\text{ elems}$, $6.40\times$ smaller than FP16 at rest)} in contiguous \code{torch.uint8} + \code{torch.float16} buffers, plus $O(1)$ read-only lookup tables ($20{,}992\text{ B}$ fundamental; $52{,}816\text{ B}$ across all cached methods). All constructions are \textbf{100\% unconditional in ZFC} (zero dependence on Langlands conjectures or $H_0$).\\
+\textbf{Systems Scope (Honest Boundary):} This codebase is a \emph{reference physical-storage implementation} in pure PyTorch/MPS (\code{transformers>=5.27} \code{CacheLayerMixin}). During attention, only the single active transformer layer unpacks temporarily to FP16 ($\approx 5.4\times$ peak KV RAM savings across 36 layers). Because a fused Metal/MLX or CUDA/Triton \code{Q @ K\_quant\textsuperscript{T}} kernel has not yet been written, decode throughput (\code{tok/s}) is slower than native FP16; this paper certifies exact physical RAM budget and end-to-end LLM fidelity.}
+
+% =========================================================================
+\section{Introduction}\label{sec:intro}
+% =========================================================================
+
+Serving long-context Large Language Models (LLMs) shifts the primary hardware bottleneck from static model weights to the dynamic Key-Value (KV) cache, whose memory footprint scales linearly with batch size, context length $L$, layer count, and KV head count. Even on compact edge-class models, KV memory quickly rivals or exceeds parameter memory: at $L = 4{,}096$ tokens in \code{float16}, the KV-cache of a 24-layer multi-head attention (MHA) model such as \code{SmolLM2-1.7B-Instruct} ($H_{\mathrm{kv}} = 32$) consumes $805.3\text{ MB}$ ($1\text{ MB} = 10^6\text{ B}$) for a single request, while grouped-query attention (GQA) models such as \code{Qwen2.5-3B-Instruct} ($36$ layers, $H_{\mathrm{kv}} = 2$) still require $151.0\text{ MB}$ per 4K stream. Compressing historical KV states toward 2~bits per element without degrading perplexity, instruction following, or needle-in-a-haystack recall is therefore central to local and high-concurrency LLM serving.
+
+In the zero-shot, calibration-free regime---where no downstream corpus or fine-tuning pass is permitted---\code{KIVI-2bit}~\cite{Liu2024KIVI} established a foundational insight: Keys exhibit persistent channel-wise outliers across sequence positions and should be quantized \emph{per-channel along tokens}, whereas Values should be quantized \emph{per-token along \code{head\_dim}}, buffered behind a small streaming FP16 residual window ($R = 64$). However, within every 64-element block, \code{KIVI-2bit} relies on uniform 4-level asymmetric min-max quantization. Two structural inefficiencies remain:
+\begin{enumerate}
+  \item \textbf{Dynamic-range collapse under block spikes:} A single attention-sink spike or channel outlier stretches the $[x_{\min}, x_{\max}]$ interval of a 64-element group, pushing the majority of coordinates onto only one or two interior grid levels and inducing $\approx 0.20\text{--}0.25$ normalized MSE even on clean Gaussian blocks.
+  \item \textbf{Scalar packing suboptimality:} Even after applying an orthogonal rotation such as Walsh--Hadamard mixing~\cite{Ashkboos2024QuaRot} to homogenize heavy-tailed activations into near-Gaussian coordinates, scalar 1D 2-bit Lloyd--Max quantization (\code{NF2}~\cite{Max1960,Lloyd1982,Dettmers2023QLoRA}) cannot exploit high-dimensional sphere-packing geometry, hitting an analytical distortion floor of $0.11748$ per coordinate on $\NN(0, 1)$.
+\end{enumerate}
+
+In four Euclidean dimensions, the checkerboard lattice $D_4$---algebraically realized as the ring of \emph{Hurwitz integer quaternions} $\HH = \ZZ^4 \cup (\ZZ + \tfrac{1}{2})^4$~\cite{Hurwitz1896,ConwaySloane1999}---achieves the unique densest sphere packing in $\RR^4$, with kissing number $24$ and clean closure under signed coordinate permutations. Partitioning a rotated 64-element KV block into sixteen 4-tuples maps directly to $16$ contiguous \code{uint8} bytes ($256$ lattice centroids per 4-tuple $= 2.000\text{ bpw}$), leaving $4\text{ bytes}$ for two \code{float16} scalars ($\mu, \xi$) to hit an exact physical payload of \textbf{$20\text{ bytes}/64\text{ elements} = 2.500\text{ bpw}$ ($6.40\times$ vs.\ FP16)}---byte-for-byte identical to \code{KIVI-2bit} ($G = 64$).
+
+\paragraph{Unconditional Level-1 Provenance.}
+The algebraic scaffolding of \code{ChargedBits-v2} was originally inspired by Level-1 constructive modules in the Lean~4 repository \code{constantterm/\allowbreak gln}~\cite{gln2026}---\code{GaussianModel/\allowbreak Foundations/\allowbreak ChargedBits/} (coprime wire permutations \code{move\_q}, zero-height reversible gates \code{gate\_q}, kurtosis bounds \code{HasKurtosisBound}, and oblique charge projections) together with the Hurwitz integer quaternion lattice in \code{Statement/\allowbreak Poisson.lean}. We emphasize with complete clarity that \textbf{everything in this paper is 100\% unconditional in ZFC today}: its mathematical proofs, physical byte layouts, and empirical LLM accuracy have zero dependence on Global Langlands reciprocity, the Generalized Riemann Hypothesis, any completeness hypothesis $H_0$, or Geometric Langlands.
+
+\paragraph{Summary of Contributions.}
+\begin{itemize}
+  \item \textbf{Honest Stage-Gate~1 Pivot (\code{v0} $\to$ \code{v2}):} We document how real post-RoPE \code{Qwen2.5-0.5B} Key tensors carry severe channel DC biases ($|\mu|/\sigma = 4.70$ in Layer~0), causing our initial per-token 2D dipole prototype (\code{ChargedBits-v0}) to lose $3.84\times$ in Key MSE to \code{KIVI-2bit}, and how \code{ChargedBits-v2} achieves a $7.30\times$ recovery vs.\ \code{v0} ($1.90\times$ vs.\ \code{KIVI-2bit}) at the identical $2.500\text{ bpw}$ budget (Section~\ref{sec:stage-gate}, Figure~\ref{fig:architecture}).
+  \item \textbf{Four-Stage Hurwitz-4D Architecture with Exact $2.500\text{ bpw}$ Guarantees:} We formalize dual-axis centering, coprime-signed Walsh--Hadamard mixing $M_{64}$, both pure algebraic 5-shell Hurwitz-256 (zero VQ training, $-10.6\%$ $\NN(0,I_4)$ MSE vs.\ analytical 1D Lloyd--Max) and synthetic-Gaussian Hurwitz-4D VQ ($-17.25\%$, zero LLM data), two-step zero-shrinkage Euclidean shape-gain projection, and reversible nibble encoding $\Gamma \in S_{256}$ with transparent causal attribution (Section~\ref{sec:method}).
+  \item \textbf{Real Physical Storage Engine \& Adversarial Red-Team Verification:} Unlike fake-quantization simulations, our \code{transformers>=5.27} \code{CacheLayerMixin} stores historical KV states strictly as \code{uint8}+\code{float16} bytes, audited at runtime via recursive object-graph inspection (\code{untyped\_\allowbreak storage().\allowbreak nbytes()} matching \code{numel() * element\_\allowbreak size()}), bit-exact raw-byte serialization, 167 zero-warning \code{pytest}/\code{Hypothesis} tests, and an independent two-round cold red-team audit (\code{APPROVED}, $0$ open blocking/major findings; Sections~\ref{sec:physical} and~\ref{sec:audit}).
+  \item \textbf{Controlled Rotation-vs.-Lattice Ablation Across 4 LLMs and 2 Architectures:} Evaluating \code{Qwen2.5-0.5B/1.5B/3B-Instruct} and Llama-family \code{SmolLM2-1.7B-Instruct} across WikiText-2 perplexity, 60-trial 1K--4K exact passkey retrieval, and 192-token greedy generation demonstrates that replacing 1D Lloyd--Max with the 4D Hurwitz lattice on top of identical Hadamard rotation delivers $-32.0\%$ further $\Delta\mathrm{PPL}$ reduction on \code{Qwen2.5-3B} and $+13.3\text{--}15.0$ percentage points of additional exact long-context retrieval accuracy ($50/60 = 83.3\%$ vs.\ $41/60 = 68.3\%$ for \code{Hadamard+1D} and $30/60 = 50.0\%$ for \code{KIVI-2bit}; Section~\ref{sec:experiments}).
+\end{itemize}
+
+% =========================================================================
+\section{Empirical KV Geometry and the Stage-Gate 1 Engineering Pivot}\label{sec:stage-gate}
+% =========================================================================
+
+Before committing to a physical KV-cache codec, we ran an explicit Stage-Gate~1 probe across all 24 layers of \code{Qwen/Qwen2.5-0.5B-Instruct} on $L = 1{,}024$ tokens of \code{Salesforce/wikitext} (\code{wikitext-2-raw-v1}, \code{test} split, \code{float16} on Apple M4 MPS). Measuring the exact post-RoPE Key and Value tensors exposed three geometric facts that dictated the entire design of \code{ChargedBits-v2}.
+
+\subsection{Channel DC Biases, Heavy Tails, and Why Naive Per-Token 2-Bit Collapses}
+
+Because \code{Qwen2.5} architectures include learned additive biases on \code{k\_proj} and \code{v\_proj}, post-RoPE Key channels carry large persistent DC offsets across sequence positions. In Layer~0, the ratio of mean absolute channel mean to channel standard deviation reaches $|\bar{K}_c| / \sigma_c = 4.699$ (remaining $0.452\text{--}0.883$ across Layers~6, 12, 18, and~23), while per-token Key kurtosis peaks at a median of $\kappa = 9.67$ in Layer~0 ($3.68\text{--}4.70$ in deeper layers) and peak magnitudes hit $\max |K| \approx 130.5\text{--}150.5$ in Layers~0--1. Value tensors show moderate per-token heavy tails (median $\kappa = 5.96$ in Layer~0; $3.07\text{--}4.14$ in deeper layers) without comparable cross-token DC drift.
+
+This geometry immediately explains two severe failure modes at $2.500\text{ bpw}$:
+\begin{enumerate}
+  \item \textbf{Zero-less symmetric \code{Group-INT2} norm inflation:} Standard zero-less symmetric 4-level absmax quantization $\{-a, -a/3, +a/3, +a\}$ ($G = 32$, $1$ FP16 scale) has no zero code. In Layers~0--1 where a single channel spikes to $a \approx 150$, every near-zero coordinate in the same 32-element token slice snaps to $\pm a/3 \approx \pm 50$, inflating $\|\hat{K}\|/\|K\| = 1.790$ (Layers~0--1 Key rel-MSE $= 1.897$; 24-layer mean Key rel-MSE $= 0.65070$). Even true 1D Gaussian Lloyd--Max (\code{Group-NF2}, $G = 32$) suffers $0.23130$ Key rel-MSE because per-token scaling cannot remove channel DC offsets.
+  \item \textbf{Honest failure of \code{ChargedBits-v0}:} Our initial per-token 2D dipole quantizer (\code{ChargedBits-v0}, $G = 64$, storing a core-RMS/absmax scale pair and 32 4-bit dipole codes) achieved $0.18086$ Key rel-MSE and $0.16099$ Value rel-MSE across all 24 layers. Although it beat \code{Group-NF2} on both Keys and Values, it was \textbf{$3.84\times$ worse on Keys than \code{KIVI-2bit}} ($0.04708$ Key rel-MSE, $0.29045$ Value rel-MSE) because \code{KIVI-2bit} aligns Key groups per-channel along tokens.
+\end{enumerate}
+
+\subsection{Stage-Gate 1 Recovery and 4D Packing Gain}
+
+Aligning Key blocks per-channel and subtracting each block's FP16 mean $\mu$ collapses Layer~0 Key median kurtosis from $9.67$ to $2.06$; composing with orthogonal mixing $M_{64}$ drives both Key and Value block kurtoses across every probed layer tightly into the sub-Gaussian band $\kappa \in [2.67, 2.90] \le 3.0$. Once blocks are homogenized, replacing uniform scalar quantization with our 4D Hurwitz lattice and two-step shape-gain projection cuts 24-layer \code{Qwen2.5-0.5B} Key rel-MSE to \textbf{$0.02478$}---a \textbf{$7.30\times$ reduction vs.\ \code{ChargedBits-v0}} and \textbf{$1.90\times$ reduction vs.\ \code{KIVI-2bit}} at the exact same $2.500\text{ bpw}$ physical footprint. Table~\ref{tab:stage-gate} and Figure~\ref{fig:architecture} summarize both the Stage-Gate~1 empirical pivot and the theoretical 2-bit isotropic Gaussian distortion hierarchy.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_architecture_byte_budget.pdf}
+\vspace{-9pt}
+\caption{\small \textbf{\code{ChargedBits-v2} four-stage pipeline, exact $2.500\text{ bpw}$ physical byte budget, and Stage-Gate~1 empirical pivot.} \textbf{(A)}~Every 64-element block packs into exactly $20\text{ bytes}$ ($2\text{ B}$ $\mu$ + $16\text{ B}$ \code{uint8} 4D codes + $2\text{ B}$ $\xi$), achieving $6.40\times$ storage compression vs.\ $128\text{ B}$ FP16 plus $20{,}992\text{ B}$ ($20.5\text{ KiB}$) of $O(1)$ read-only device LUTs. \textbf{(B)}~Stage-Gate~1 24-layer \code{Qwen2.5-0.5B} Key relative MSE exposes \code{v0}'s $3.84\times$ loss to \code{KIVI-2bit} and \code{v2}'s $7.30\times$/$1.90\times$ recovery, alongside the $10^6$-draw out-of-sample $\NN(0, I_4)$ 2-bit distortion hierarchy ($-10.6\%$ Pure Hurwitz, $-17.25\%$ Hurwitz-4D VQ vs.\ analytical 1D Lloyd--Max).}\label{fig:architecture}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{\small \textbf{Stage-Gate~1 real-tensor MSE pivot (\code{Qwen2.5-0.5B}, 24 layers, $L{=}1024$, exact $2.500\text{ bpw}$) and theoretical $\NN(0, 1)$ 2-bit distortion ($10^6$ out-of-sample draws).} Verified from \code{probes/stage\_gate\_report.json} and \code{ADR-0001} (---: 4D follow-up in \code{ADR-0001} logged Key rel-MSE; 2D-VQ Value rel-MSE was $0.10255$ in \code{stage\_gate\_report.json}).}\label{tab:stage-gate}
+\vspace{3pt}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l r r @{\hspace{14pt}\extracolsep{\fill}} l r r@{}}
+\toprule
+\multicolumn{4}{c}{\textbf{A. Stage-Gate 1 Real \code{Qwen2.5-0.5B} Rel-MSE (24L)}} & \multicolumn{3}{c}{\textbf{B. $\NN(0, 1)$ 2-Bit MSE ($10^6$ Out-of-Sample)}} \\
+\cmidrule(lr){1-4}\cmidrule(lr){5-7}
+\textbf{Method ($2.500\text{ bpw}$)} & \textbf{K/V} & \textbf{K MSE} & \textbf{V MSE} & \textbf{Codebook ($2.000\text{ bpw}$)} & \textbf{MSE} & \textbf{vs.\ 1D} \\
+\midrule
+\code{Group-INT2} ($G{=}32$) & PT/PT & 0.65070 & 0.38727 & 1D Lloyd--Max (\code{NF2}) & 0.11748 & base \\
+\code{Group-NF2} ($G{=}32$) & PT/PT & 0.23130 & 0.16309 & 2D 16-state Gaussian VQ & 0.10972 & $-6.6\%$ \\
+\code{ChargedBits-v0} ($G{=}64$) & PT/PT & 0.18086 & 0.16099 & \textbf{Pure Hurwitz-256 (0 VQ)} & \textbf{0.10497} & \textbf{$-10.6\%$} \\
+\code{KIVI-2bit} ($G{=}64$) & PC/PT & 0.04708 & 0.29045 & \textbf{Hurwitz-4D VQ ($\NN(0,I_4)$)} & \textbf{0.09721} & \textbf{$-17.25\%$} \\
+\code{Had+1D NF2} ($G{=}64$) & PC/PT & 0.03011 & 0.10815 & \multicolumn{3}{l}{\emph{In-sample generation MSE $= 0.09597$;}} \\
+\textbf{\code{ChargedBits-v2} ($M_{\text{had}}$)} & PC/PT & \textbf{0.02478} & --- & \multicolumn{3}{l}{\emph{1D integral verified via \code{scipy.integrate.quad};}} \\
+\code{ChargedBits-v2} ($L(q_H)^{\otimes 3}$) & PC/PT & 0.02505 & --- & \multicolumn{3}{l}{\emph{zero LLM weights or WikiText data used.}} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\FloatBarrier
+
+% =========================================================================
+\section{The \code{ChargedBits-v2} Architecture and Mathematical Foundations}\label{sec:method}
+% =========================================================================
+
+Let $K, V \in \RR^{B \times H_{\mathrm{kv}} \times L \times D}$ denote FP16 Key and Value tensors. In Dual-Axis mode (shared with \code{KIVI-2bit} and our \code{hadamard\_1d\_nf2\_dualaxis} ablation), Keys are transposed to $[B, H_{\mathrm{kv}}, D, L]$ and partitioned into contiguous $G = 64$-element vectors along the sequence dimension $L$, whereas Values are partitioned into $G = 64$-element vectors along the head dimension $D$ (requiring $64 \mid D$, satisfied by all standard $D \in \{64, 128\}$ heads). In Per-Token mode (\code{chargedbits\_v2\_pertoken}), both $K$ and $V$ are partitioned along $D$.
+
+Given a block $x \in \RR^{64}$ (processed internally in \code{float32} strictly during transient pack/unpack computation, with zero persistent \code{float32} storage), \code{ChargedBits-v2} executes four stages.
+
+\subsection{Stage 1 \& Stage 2: Equipotential Centering and Incoherent Mixing \texorpdfstring{$M_{64}$}{M64}}
+
+\paragraph{Stage~1 (Equipotential Centering).}
+We compute the FP16-rounded block mean $\mu = \mathrm{fp16}\!\left(\tfrac{1}{64}\sum_{i=1}^{64} x_i\right)$ ($2\text{ B}$) and form the centered residual $y = x - \mu \mathbf{1} \in \RR^{64}$. Rounding $\mu$ to IEEE-754 \code{float16} \emph{before} subtraction guarantees exact encoder--decoder parity so subsequent quantization absorbs any FP16 mean-rounding error.
+
+\paragraph{Stage~2 (Coprime-Signed Orthogonal Mixing).}
+We construct a fixed, zero-parameter $64 \times 64$ orthogonal matrix
+\begin{equation}\label{eq:m64}
+  M_{64} \coloneqq H_{64}\, D_s\, P_{\text{move\_q}} \in O(64),
+\end{equation}
+where:
+\begin{itemize}
+  \item $P_{\text{move\_q}} \in \{0,1\}^{64\times 64}$ is the permutation matrix induced by the coprime affine wire map $\pi(i) = (37i + 13) \bmod 64$ ($\gcd(37, 64) = 1$), dispersing contiguous sequence positions or adjacent RoPE frequency pairs across the full 64-element block;
+  \item $D_s = \mathrm{diag}(s_0, \dots, s_{63})$ is a deterministic Rademacher sign matrix with $s_i \in \{-1, +1\}$ and exact zero sum ($\sum_{i=0}^{63} s_i = 0$), derived by ranking 64 SplitMix64 hashes so no periodic phase aligns with RoPE sinusoids;
+  \item $H_{64} = \tfrac{1}{8} H_2^{\otimes 6}$ is the normalized Sylvester Walsh--Hadamard matrix ($H_2 = \begin{psmallmatrix}1 & 1\\ 1 & -1\end{psmallmatrix}$).
+\end{itemize}
+The rotated vector is $z = M_{64} y \in \RR^{64}$. We also verified an alternative quaternionic orthogonal matrix $Q_{\text{hur}} = L(q_H)^{\otimes 3}$ built from the left-multiplication matrix of the Hurwitz unit quaternion $q_H = \tfrac{1}{2}(1+i+j+k)$, which likewise has maximal incoherence $|(Q_{\text{hur}})_{ij}| = 1/8$ and achieved nearly identical Stage-Gate~1 MSE ($0.02505$ vs.\ $0.02478$ for $H_{64}$); production uses $H_{64}$ for fast hardware-friendly compatibility.
+
+\begin{proposition}[Orthogonality, Maximal Incoherence, and Exact $2.500\textup{ bpw}$ Storage]\label{prop:m64-budget}
+The mixing matrix $M_{64} = H_{64} D_s P_{\textup{move\_q}}$ and per-block \code{ChargedBits-v2} payload satisfy:
+\begin{enumerate}[label=(\roman*)]
+  \item $M_{64}^\top M_{64} = M_{64} M_{64}^\top = I_{64}$, preserving Euclidean distances and inner products exactly ($\|M_{64} u - M_{64} v\|_2 = \|u - v\|_2$), with maximal entry incoherence $|(M_{64})_{ij}| = 1/8$ for all $i,j \in \{0,\dots,63\}$;
+  \item storing $(\mu, \xi) \in \mathrm{FP16}^2$ and 16 \code{uint8} 4D code indices per 64-element block requires exactly $2 + 2 + 16 = 20\textup{ bytes}$, yielding an exact physical bit-width of $160 / 64 = 2.500\textup{ bpw}$ and exact at-rest compression ratio $128 / 20 = 6.40\times$ relative to \textup{FP16}, with $0\textup{ bytes}$ of per-block mixing metadata;
+  \item shared read-only device lookup tables are strictly $O(1)$ in sequence length $L$, layer count, KV head count, and batch size, occupying $20{,}992\textup{ B}$ ($20.5\textup{ KiB}$) fundamental for \code{chargedbits\_v2\_dualaxis} ($M_{64}$: $16{,}384\textup{ B}$, codebook: $4{,}096\textup{ B}$, $\Gamma$/$\Gamma^{-1}$: $512\textup{ B}$).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Since $\gcd(37, 64) = 1$, $\pi$ is a bijection on $\ZZ/64\ZZ$, so $P_{\text{move\_q}}^\top P_{\text{move\_q}} = I_{64}$. Since $s_i^2 = 1$, $D_s^\top D_s = I_{64}$, and $H_{64}^\top H_{64} = I_{64}$ by induction on $H_2^\top H_2 = 2 I_2$. Thus $M_{64}^\top M_{64} = P_{\text{move\_q}}^\top D_s^\top H_{64}^\top H_{64} D_s P_{\text{move\_q}} = I_{64}$. Right-multiplying $H_{64}$ by signed permutations merely permutes and negates columns, leaving $|(M_{64})_{ij}| = |(H_{64})_{i,\pi^{-1}(j)}| = 1/8$. Claims~(ii) and~(iii) follow by direct byte accounting on \code{float16} ($2\text{ B}$) and \code{uint8} ($1\text{ B}$) tensors plus the fixed \code{float32} device matrices ($64^2 \times 4 = 16{,}384\text{ B}$, $256 \times 4 \times 4 = 4{,}096\text{ B}$) and \code{uint8} LUTs ($2 \times 256 = 512\text{ B}$).
+\end{proof}
+
+\subsection{Stage 3 \& Stage 4: 4D Hurwitz \texorpdfstring{$D_4$}{D4} Codebooks and Shape-Gain Projection}
+
+We reshape the rotated block $z \in \RR^{64}$ into sixteen 4-tuples $z^{(1)}, \dots, z^{(16)} \in \RR^4$. Rather than quantizing each scalar coordinate independently, we vector-quantize each 4-tuple into a single byte ($256$ centroids $= 8\text{ bits}/4\text{ coords} = 2.000\text{ bpw}$) using two zero-calibration codebooks rooted in the Hurwitz integer quaternion lattice
+\begin{equation}\label{eq:hurwitz}
+  \HH \;=\; \ZZ^4 \;\cup\; \left(\ZZ + \tfrac{1}{2}\right)^4 \;\subset\; \RR^4,
+\end{equation}
+which is isometric (up to scaling by $\sqrt{2}$) to the $D_4$ root lattice, the unique optimal sphere packing in $\RR^4$~\cite{ConwaySloane1999}.
+
+\begin{proposition}[Five-Shell 256-State Hurwitz Codebook and Zero-Shrinkage Shape-Gain Optimality]\label{prop:hurwitz-sg}
+Let $\mathcal{C}_{\mathrm{pure}} = \alpha \mathcal{H}_{256} \subset \RR^4$ ($\alpha > 0$) be the scaled union of five disjoint $B_4$-invariant norm shells/sub-shells of $\HH$ (comprising seven transitive orbits under the hyperoctahedral group $B_4$ of signed coordinate permutations):
+\begin{equation}\label{eq:orbits}
+  \mathcal{H}_{256} \;=\; \underbrace{\mathcal{S}_1\vphantom{(\pm\tfrac{3}{2})}}_{24\textup{ units}}
+  \;\cup\; \underbrace{\mathcal{S}_2\vphantom{(\pm\tfrac{3}{2})}}_{24\textup{ int}}
+  \;\cup\; \underbrace{\mathcal{S}_3\vphantom{(\pm\tfrac{3}{2})}}_{96\textup{ mixed}}
+  \;\cup\; \underbrace{\mathcal{S}_4^{\mathrm{corner}}\vphantom{(\pm\tfrac{3}{2})}}_{16\textup{ }(\pm 1)^4}
+  \;\cup\; \underbrace{\mathcal{S}_5^{\mathrm{half}}\vphantom{(\pm\tfrac{3}{2})}}_{96\textup{ }(\pm \frac{3}{2},\pm \frac{3}{2},\pm \frac{1}{2},\pm \frac{1}{2})},
+\end{equation}
+where $\mathcal{S}_k = \{h \in \HH : \|h\|_2^2 = k\}$ has exact shell/sub-shell cardinalities $|\mathcal{S}_1| = 8 + 16 = 24$, $|\mathcal{S}_2| = 24$, $|\mathcal{S}_3| = 32 + 64 = 96$, $|\mathcal{S}_4^{\mathrm{corner}}| = 2^4 = 16$, and $|\mathcal{S}_5^{\mathrm{half}}| = \binom{4}{2} \cdot 2^4 = 96$. Then:
+\begin{enumerate}[label=(\roman*)]
+  \item $|\mathcal{H}_{256}| = 24 + 24 + 96 + 16 + 96 = 256$ exactly, and $\mathcal{C}_{\mathrm{pure}}$ is strictly antipodally symmetric ($-\mathcal{C}_{\mathrm{pure}} = \mathcal{C}_{\mathrm{pure}}$) and $B_4$-invariant, mapping bijectively onto one \code{uint8} byte per 4-tuple;
+  \item for any block $z \in \RR^{64}$ and nonzero codeword concatenation $\hat{c} = (c_{i_1}, \dots, c_{i_{16}}) \in \RR^{64}$, the Euclidean shape-gain scale
+  \begin{equation}\label{eq:shapegain}
+    \xi^* \;=\; \frac{\ip{z}{\hat{c}}}{\norm{\hat{c}}_2^2}
+  \end{equation}
+  uniquely minimizes $\|z - \xi \hat{c}\|_2^2$ over $\xi \in \RR$ and enforces exact residual orthogonality $\ip{z - \xi^* \hat{c}}{\xi^* \hat{c}} = 0$ prior to \textup{FP16} rounding, eliminating inner-product shrinkage bias ($\ip{\xi^* \hat{c}}{\xi^* \hat{c}} = \ip{z}{\xi^* \hat{c}}$);
+  \item for any nonzero block $z \ne 0$ initialized with $\xi^{(0)} > 0$, alternating nearest-centroid assignment $i_m^{(t)} = \arg\min_{j \in \{0,\dots,255\}} (\|c_j\|_2^2 - 2\ip{z^{(m)}/\xi^{(t-1)}}{c_j})$ with~\eqref{eq:shapegain} maintains $\xi^{(t)} > 0$ at every step and is monotonically non-increasing in block squared error $\|z - \xi^{(t)}\hat{c}^{(t)}\|_2^2$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Each summand in~\eqref{eq:orbits} lies on a distinct squared-norm sphere $k \in \{1,2,3,4,5\}$, so the five subsets are pairwise disjoint and sum to $256$. Each subset is defined solely by coordinate magnitudes and coset parity, ensuring closure under $B_4$ and negation (decomposing into $2 + 1 + 2 + 1 + 1 = 7$ transitive $B_4$-orbits). Differentiating $f(\xi) = \|z - \xi \hat{c}\|_2^2 = \|z\|_2^2 - 2\xi\ip{z}{\hat{c}} + \xi^2\|\hat{c}\|_2^2$ yields the unique global minimizer $\xi^* = \ip{z}{\hat{c}} / \|\hat{c}\|_2^2$, for which $\ip{z - \xi^*\hat{c}}{\xi^*\hat{c}} = \xi^*(\ip{z}{\hat{c}} - \xi^*\|\hat{c}\|_2^2) = 0$. Finally, for any $z \ne 0$ and fixed $\xi^{(t-1)} > 0$, minimizing $\|z^{(m)} - \xi^{(t-1)} c_j\|_2^2 = (\xi^{(t-1)})^2 \|z^{(m)}/\xi^{(t-1)} - c_j\|_2^2$ over $j$ cannot increase total squared error. Moreover, antipodal symmetry ($-\mathcal{C}_{\mathrm{pure}} = \mathcal{C}_{\mathrm{pure}}$) together with $\mathrm{span}(\mathcal{S}_1) = \RR^4$ and the minimality of the norm-1 shell $\alpha\mathcal{S}_1$ guarantee that every nonzero 4-tuple $u = z^{(m)}/\xi^{(t-1)}$ admits $c \in \alpha\mathcal{S}_1$ with $\ip{u}{c} > 0$, whence $\|c\|_2^2 - 2\ip{u}{c} < \alpha^2 \le \|c'\|_2^2 - 2\ip{u}{c'}$ for all $c' \in \mathcal{C}_{\mathrm{pure}}$ with $\ip{u}{c'} \le 0$. Thus every nonzero 4-tuple selects $\ip{z^{(m)}}{c_{i_m^{(t)}}} > 0$, giving $\ip{z}{\hat{c}^{(t)}} > 0 \implies \xi^{(t)} > 0$, and updating $\xi^{(t)}$ via~\eqref{eq:shapegain} minimizes the exact same objective over $\xi$.
+\end{proof}
+
+In production, we initialize $\xi^{(0)} = \mathrm{RMS}(z)$ (computed via an overflow-safe absmax-normalized helper) and run $T = 2$ alternating steps, rounding $\xi^{(2)}$ to FP16 ($2\text{ B}$; exact zero blocks emit $\xi = 0$). Nearest-centroid search across all 16 4-tuples executes as a single batched GEMM $\mathbf{1}\|c\|_2^2 - 2(Z_n C^\top)$ on MPS or CPU.
+
+\paragraph{Two Zero-Calibration Codebooks (Pure Algebraic vs.\ Synthetic Gaussian VQ).}
+We evaluate both codebook variants throughout every benchmark:
+\begin{itemize}
+  \item \textbf{\code{chargedbits\_v2\_pure\_hurwitz} (Zero VQ Training):} Uses $\mathcal{C}_{\mathrm{pure}} = \alpha \mathcal{H}_{256}$ directly with a single frozen analytical scalar $\alpha = 1.1422382165$ solving the fixed point $\alpha^* = \mathbb{E}[\ip{X}{h^*(X)}] / \mathbb{E}[\|h^*(X)\|_2^2]$ on $10^6$ synthetic isotropic $\NN(0, I_4)$ draws (zero centroid movement; $<10^{-7}$ MSE difference vs.\ fresh recomputation). Out-of-sample per-coordinate MSE on $10^6$ fresh $\NN(0, I_4)$ draws is \textbf{$0.10497$} (\textbf{$-10.6\%$} vs.\ analytical 1D Lloyd--Max $0.11748$).
+  \item \textbf{\code{chargedbits\_v2\_dualaxis} (Synthetic Gaussian VQ):} Initializes on $\mathcal{C}_{\mathrm{pure}}$ and runs 40 antipodally symmetric Lloyd--Max iterations exclusively on $400{,}000$ synthetic $\NN(0, I_4)$ draws (\textbf{zero LLM weights, zero WikiText tokens}), reducing out-of-sample $10^6$-draw MSE to \textbf{$0.09721$} (\textbf{$-17.25\%$} vs.\ analytical 1D Lloyd--Max). The frozen \code{float64[256, 4]} array is stored in \code{codebook\_hurwitz4d.npy} and SHA-256 tamper-checked on every load.
+\end{itemize}
+
+\paragraph{Reversible Nibble Bijection \texorpdfstring{$\Gamma \in S_{256}$}{Gamma in S256} and Honest Mathematical Attribution.}
+Before writing each raw 8-bit 4D centroid index $i_m \in \{0,\dots,255\}$ ($m = 1,\dots,16$) into \code{codes\_u8}, \code{ChargedBits-v2} computes the stored byte $\tilde{b}_m = \Gamma(i_m) \in \{0,\dots,255\}$ via the nibble-wise bijection $\Gamma = \gamma \otimes \gamma \in S_{256}$, where $\gamma \in S_{16}$ acts on each 4-bit wire state $w = (w_3 w_2 w_1 w_0)_2 \in \{0,\dots,15\}$ via the reversible Toffoli/CNOT circuit
+\[
+  w_1 \leftarrow w_1 \oplus (w_0 \wedge w_2),\quad
+  w_3 \leftarrow w_3 \oplus (w_1 \wedge \neg w_2),\quad
+  w_0 \leftarrow w_0 \oplus w_3,\quad
+  w_2 \leftarrow w_2 \oplus (w_0 \wedge w_1),
+\]
+whose gate graph has height $\mathrm{ht}(\mathrm{graph}\,\gamma) = 0$ and exact inverse $\gamma^{-1}$, preserving discrete Shannon entropy to machine precision ($|\Delta H| = |H(X) - H(\Gamma(X))| < 10^{-14}\text{ bits}$). Decoding reconstructs
+\[
+  \hat{x} = \xi_{\mathrm{fp16}}\, M_{64}^\top \hat{c}\bigl(\Gamma^{-1}(\tilde{b}_1),\dots,\Gamma^{-1}(\tilde{b}_{16})\bigr) + \mu_{\mathrm{fp16}} \mathbf{1}
+\]
+(executed across batched rows as $(\xi_{\mathrm{fp16}} \hat{C}) M_{64} + \mu_{\mathrm{fp16}} \mathbf{1}^\top$).
+
+\begin{remark}[Honest Attribution of Algorithmic Gains]\label{rem:attribution}
+Precision requires distinguishing mathematical inspiration from causal error reduction:
+\begin{enumerate}[label=(\roman*)]
+  \item The reversible bijection $\Gamma \in S_{256}$ is an exact entropy-preserving algebraic isomorphism on code indices and does \emph{not} itself reduce quantization MSE; any permutation in $S_{256}$ paired with its inverse produces bit-identical reconstructions.
+  \item Equation~\eqref{eq:shapegain} is classical Euclidean shape-gain VQ orthogonal projection---conceptually inspired by, rather than a formal theorem instantiation of, the oblique charge projector \code{W.proj} in \code{ChargeProjections.lean}.
+  \item All empirical accuracy gains over \code{KIVI-2bit} derive strictly from four verifiable mechanisms: (1)~dual-axis alignment + block mean centering ($\mu$) paired with the $R=64$ streaming window, (2)~incoherent orthogonal mixing ($M_{64}$) compressing kurtosis to $\le 2.90$, (3)~4D Hurwitz $D_4$ sphere packing ($-10.6\%$ pure / $-17.25\%$ 4D-VQ vs.\ 1D Lloyd--Max), and (4)~two-step unbiased shape-gain projection ($\xi^*$).
+\end{enumerate}
+\end{remark}
+
+% =========================================================================
+\section{Physical KV-Cache Architecture, Causality, and Byte Audits}\label{sec:physical}
+% =========================================================================
+
+A recurring methodological weakness in quantization papers is \emph{fake quantization}---simulating dequantized values inside full-precision FP16/FP32 cache tensors without ever packing bits into compact byte arrays. Fake quantization can silently hide metadata overhead, leak FP32 scales, or retain oversized tensor views in memory. We eliminate this class of error by implementing a genuine physical cache complying with \code{transformers >= 5.27} (\code{CacheLayerMixin} and \code{Cache}).
+
+\subsection{Strict \code{PackedTensor} Representation and Three Flush Policies}
+
+Every compressed method---all baselines (\code{group\_int2}, \code{group\_nf2}, \code{kivi\_2bit}, \code{chargedbits\_v0}), our controlled rotation ablation (\code{hadamard\_\allowbreak 1d\_\allowbreak nf2\_\allowbreak dualaxis}), and all three \code{ChargedBits-v2} variants---\textbf{shares the exact same \code{PackedTensor} container} holding strictly contiguous \code{codes\_u8} (\code{torch.uint8}) and \code{meta\_fp16} (\code{torch.float16}). Method \code{fp16} stores only \code{k\_fp16}/\code{v\_fp16}; compressed layers deliberately omit \code{self.keys} and \code{self.values}, storing only \code{k\_packed\_chunks}, \code{v\_packed\_chunks}, and optional bounded FP16 tail buffers \code{k\_residual}/\code{v\_residual}. Every \code{PackedTensor} implements bit-exact \code{to\_\allowbreak raw\_\allowbreak bytes()} $\to$ \code{from\_\allowbreak raw\_\allowbreak bytes()} serialization proving zero side-channel state.
+
+To guarantee symmetric fairness and zero future-token leakage across every evaluation suite, three explicit flush policies are enforced by \code{PhysicalQuantizedCacheLayer}:
+\begin{enumerate}
+  \item \textbf{\code{immediate} (WikiText-2 Track~A, $R = 0$):} Valid for per-token methods; packs every incoming token slice immediately during \code{update()} with \code{k\_residual = v\_residual = None} at all times ($100.0\%$ compressed at $2.500\text{ bpw}$, zero FP16 buffer ever).
+  \item \textbf{\code{post\_return\_flush} (WikiText-2 Track~B, $R = 64$, and Suite~3 Generation):} Mirrors \code{KIVI} Algorithm~1 streaming symmetrically across \emph{all} compressed methods. On causal chunk $b$ of 64 tokens, all past chunks $0 \dots b-1$ are already compressed in \code{PackedTensor} ($2.500\text{ bpw}$); chunk $b$ is returned in FP16 so no token inside chunk $b$ can ever see future tokens from chunk $b$ through per-channel key quantization, and \emph{immediately after returning} chunk $b$ is packed into \code{PackedTensor} and the residual cleared. Thus $100\%$ of prior context is physically compressed during attention, counterfactual perturbations to future chunks leave earlier logits bit-identical, and end-of-window storage is exact $2.500\text{ bpw}$ ($0$ residual). Because cold-start Chunk~0 has zero prior cached KV tokens, we explicitly report \emph{both} full-window (\code{c0..15}) and compressed-chunks-only (\code{c1..15}, $3{,}836$ predicted tokens/model) metrics.
+  \item \textbf{\code{prefill\_compress\_decode\_stream} (Suite~2 Two-Stage Document Retrieval):} Stage~1 prefills \emph{only} the $L$-token document ($64 \mid L$, no question seen yet) and immediately compresses $100.0\%$ of the document KV-cache into \code{PackedTensor} chunks (\code{residual = None}, exact $2.500\text{ bpw}$). Stage~2 then appends the query and decodes greedily against the physically compressed document cache.
+\end{enumerate}
+
+\subsection{Recursive Live Object-Graph Auditor and Cryptographic Provenance}
+
+At the end of every WikiText-2 window, retrieval prefill, and generation run, two independent runtime verifiers execute on the live \code{PhysicalQuantizedKVCache} instance:
+\begin{itemize}
+  \item \code{audit\_\allowbreak storage\_\allowbreak bytes()} tallies exact code, metadata, and residual FP16 bytes, \code{compressed\_\allowbreak bpw}, \code{effective\_\allowbreak total\_\allowbreak bpw}, and \code{compression\_\allowbreak ratio\_\allowbreak vs\_\allowbreak fp16};
+  \item \code{inspect\_\allowbreak live\_\allowbreak tensors()} recursively traverses the entire Python object graph (\code{\_\_dict\_\_}, slots, lists, tuples, dicts, sets), asserting: (a)~zero forbidden attributes (\code{keys}, \code{values}), (b)~zero hidden \code{float32}, \code{float64}, \code{np.\allowbreak ndarray}, \code{bytes}, \code{bytearray}, \code{memoryview}, or \code{array.\allowbreak array} payloads, (c)~exact underlying storage parity (\code{t.untyped\_\allowbreak storage().\allowbreak nbytes() == t.numel() * t.element\_\allowbreak size()}) on every live tensor (preventing slice-aliasing leaks such as the MQA $H_{\mathrm{kv}}=1$ residual view caught and fixed via \code{.clone()} during red-team auditing), and (d)~exact equality of \code{total\_\allowbreak walked\_\allowbreak bytes}, \code{total\_\allowbreak untyped\_\allowbreak storage\_\allowbreak bytes}, and \code{audited\_\allowbreak stored\_\allowbreak bytes}.
+\end{itemize}
+
+All static $O(1)$ per-device constants are logged in \code{environment.\allowbreak static\_\allowbreak o1\_\allowbreak constants\_\allowbreak bytes}: $20{,}992\text{ B}$ ($20.5\text{ KiB}$) fundamental for \code{chargedbits\_\allowbreak v2\_\allowbreak dualaxis} and $52{,}816\text{ B}$ ($51.58\text{ KiB}$) across all cached device assets combined (\code{m\_had} and \code{m\_had\_t}: $32{,}768\text{ B}$; \code{cb\_vq}, \code{cb\_vq\_t}, and \code{cb\_vq\_norm2}: $9{,}216\text{ B}$; \code{cb\_pure}, \code{cb\_pure\_t}, and \code{cb\_pure\_norm2}: $9{,}216\text{ B}$; \code{perm64}/\code{inv\_perm64}: $1{,}024\text{ B}$; \code{lut8}/\code{inv\_lut8}: $512\text{ B}$; \code{lloyd\_1d}, \code{lut4}, \code{inv\_lut4}, and \code{dipole\_signs}: $80\text{ B}$). All experimental claims are anchored to frozen SHA-256 digests:
+\begin{itemize}
+  \item \code{results/benchmark\_results\_audited.json}: {\scriptsize\code{bba8b6163c9a0d3ec0191941b5fa63602090c20af5e09824e22cc09623d22110}}
+  \item \code{codebook\_hurwitz4d.npy} (file): {\scriptsize\code{374781e338393423f6ff5f398449dda7538680ad0f1b1c453b9eddd0032bb1c2}}
+  \item \code{hurwitz\_4d\_vq\_256x4\_f64} (raw buffer): {\scriptsize\code{d3566f04a8be0092da31774ee56c6ee6fa60871d45c22b26c0bbb3bf7692ded1}}
+  \item \code{hurwitz\_256\_pure\_256x4\_f64} (raw buffer): {\scriptsize\code{d9e87282fdce6c3ecf7c8f3a8e6bce01023f94306f2cebf0a276c9e6a2a95dfa}}
+\end{itemize}
+
+% =========================================================================
+\section{Experimental Evaluation Across Four Real LLMs}\label{sec:experiments}
+% =========================================================================
+
+\paragraph{Experimental Setup and Controlled Ablation Design.}
+All experiments run deterministically on Apple Silicon (Apple M4, $24\text{ GB}$ unified memory, \code{macOS arm64}, \code{Python 3.12.15}, \code{PyTorch 2.16.0} MPS backend, \code{Transformers 5.27.1}, \code{Datasets 5.2.0}, \code{NumPy 2.6.0}, \code{float16}, audited suite wall time $2{,}195.4\text{ s}$ on \code{Qwen2.5} + $1{,}729.0\text{ s}$ on \code{SmolLM2-1.7B}, $3{,}924.3\text{ s}$ combined). We evaluate four instruction-tuned models spanning two distinct Transformer architectures:
+\begin{enumerate}
+  \item \textbf{\code{Qwen2.5-Instruct}~\cite{Qwen2025}:} \code{0.5B} ($24\text{L}, H_q{=}14, H_{\mathrm{kv}}{=}2, D{=}64$), \code{1.5B} ($28\text{L}, H_q{=}12, H_{\mathrm{kv}}{=}2, D{=}128$), and \code{3B} ($36\text{L}, H_q{=}16, H_{\mathrm{kv}}{=}2, D{=}128$)---GQA models with learned \code{k\_proj}/\allowbreak\code{v\_proj} biases;
+  \item \textbf{\code{SmolLM2-1.7B-Instruct} cross-architecture control~\cite{SmolLM2025}:} Llama architecture ($24\text{L}, H_q{=}32, H_{\mathrm{kv}}{=}32$ MHA, $D{=}64$, \code{attention\_bias=False})---testing generalization without Qwen's channel biases and with $16\times$ more KV heads.
+\end{enumerate}
+Across all three suites, we compare \code{fp16} ($16.0\text{ bpw}$) against eight identical-budget ($2.500\text{ bpw}$, $6.40\times$) methods: \code{group\_int2}, \code{group\_nf2}, \code{chargedbits\_v0}, \code{kivi\_2bit}, \code{chargedbits\_\allowbreak v2\_\allowbreak pertoken}, \code{hadamard\_\allowbreak 1d\_\allowbreak nf2\_\allowbreak dualaxis}, \code{chargedbits\_\allowbreak v2\_\allowbreak pure\_\allowbreak hurwitz}, and \code{chargedbits\_\allowbreak v2\_\allowbreak dualaxis}. Crucially, \code{hadamard\_\allowbreak 1d\_\allowbreak nf2\_\allowbreak dualaxis} shares the \emph{exact} dual-axis grouping, FP16 centering $\mu$, orthogonal mixing $M_{64}$, and 2-step shape-gain projection $\xi$ of \code{ChargedBits-v2}, changing \emph{only} the quantizer from the 4D Hurwitz lattice to 1D analytical Lloyd--Max (\code{NF2}, packed 4 codes/byte). Any systematic improvement from \code{hadamard\_\allowbreak 1d\_\allowbreak nf2\_\allowbreak dualaxis} to \code{ChargedBits-v2} is therefore causally attributable solely to the 4D $D_4$ lattice geometry. Every benchmark run passed \code{inspect\_live\_tensors()} with \code{storage\_exact\_match = True}.
+
+\subsection{Suite 1: WikiText-2 Real English Perplexity and Controlled Ablation}\label{sec:suite1}
+
+We evaluate four non-overlapping $1{,}024$-token windows ($4{,}096$ total tokens, $4{,}092$ predicted tokens; $3{,}836$ predicted tokens in compressed chunks \code{c1..15}) from \code{Salesforce/wikitext} (\code{wikitext-2-raw-v1}, \code{test}). Table~\ref{tab:wikitext2} reports full (\code{c0..15}) and compressed-chunks-only (\code{c1..15}) perplexity, $\Delta\mathrm{PPL}$, next-token $\mathrm{KL}(\mathrm{FP16} \,\|\, \mathrm{Quant})$, and Top-1 token agreement under Track~B ($R = 64$, exact $2.500\text{ bpw}$ at window end), while Figure~\ref{fig:ablation-ppl} visualizes the controlled ablation waterfall.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig2_ablation_wikitext2.pdf}
+\vspace{-10pt}
+\caption{\small \textbf{Controlled ablation waterfall on WikiText-2 (\code{c1..15}, exact $2.500\text{ bpw}$, $6.40\times$ vs.\ FP16).} Comparing \code{KIVI-2bit} $\to$ \code{Hadamard+1D NF2} $\to$ \code{Pure Hurwitz-4D} $\to$ \code{Hurwitz-4D VQ} cleanly separates orthogonal rotation from 4D $D_4$ lattice sphere packing. Pure algebraic Hurwitz-4D lowers KL divergence relative to both \code{KIVI-2bit} and \code{Hadamard+1D NF2} on $4/4$ models; on \code{Qwen2.5-3B}, \code{Hurwitz-4D VQ} cuts $\Delta\mathrm{PPL}$ by $2.70\times$ vs.\ \code{KIVI-2bit} and $-32.0\%$ further vs.\ \code{Hadamard+1D NF2}.}\label{fig:ablation-ppl}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{\small \textbf{Audited Suite~1 WikiText-2 Track~B causal streaming results} ($4 \times 1{,}024$ test tokens, $R{=}64$, exact $2.500\text{ bpw}$ / $6.40\times$ at window end) across all four LLMs, tabulating both full (\code{c0..15}) and compressed-chunks-only (\code{c1..15}, excluding cold-start Chunk~0) metrics. \code{v2\_pertoken} is shown on bias-free \code{SmolLM2-1.7B} (degrading to $12.41\text{--}227.70$ full PPL on biased \code{Qwen2.5}). Best compressed method per model in \textbf{bold}.}\label{tab:wikitext2}
+\vspace{3pt}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.98}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l r r r r r r@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Full Window (\code{c0..15})}} & \multicolumn{4}{c}{\textbf{Compressed Chunks (\code{c1..15})}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}
+\textbf{Model} & \textbf{Method ($2.500\text{ bpw}$)} & \textbf{PPL} & \textbf{$\Delta$PPL} & \textbf{PPL} & \textbf{$\Delta$PPL} & \textbf{KL} & \textbf{Top-1} \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{\textbf{Qwen2.5-0.5B}\\($24\text{L},\,H_{\mathrm{kv}}{=}2$,\\bias, $D{=}64$)}}
+ & \code{fp16} ($16.0\text{ bpw}$) & 15.7441 & +0.0000 & 14.8875 & +0.0000 & 0.0000 & 100.00\% \\
+ & \code{group\_int2} (sym, $G{=}32$) & 18{,}372.92 & +18{,}357.17 & 27{,}833.54 & +27{,}818.65 & 7.5172 & 2.50\% \\
+ & \code{group\_nf2} (NF2, $G{=}32$) & 322.50 & +306.76 & 373.04 & +358.15 & 3.3064 & 21.51\% \\
+ & \code{chargedbits\_v0} (dipole) & 493.75 & +478.01 & 587.60 & +572.71 & 3.7557 & 20.72\% \\
+ & \code{kivi\_2bit} (ICML'24) & 24.0111 & +8.2670 & 23.3534 & +8.4659 & 0.4722 & 66.48\% \\
+ & \code{hadamard\_1d\_nf2} (abl.) & \textbf{17.9749} & \textbf{+2.2308} & \textbf{17.1480} & \textbf{+2.2605} & 0.1596 & 81.70\% \\
+ & \code{v2\_pure\_hurwitz} (0 VQ) & 18.0192 & +2.2752 & 17.1931 & +2.3056 & \textbf{0.1522} & \textbf{82.12\%} \\
+ & \code{v2\_dualaxis} (4D VQ) & 18.6755 & +2.9314 & 17.8619 & +2.9743 & 0.1732 & 79.93\% \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{\textbf{Qwen2.5-1.5B}\\($28\text{L},\,H_{\mathrm{kv}}{=}2$,\\bias, $D{=}128$)}}
+ & \code{fp16} ($16.0\text{ bpw}$) & 10.7157 & +0.0000 & 10.1859 & +0.0000 & 0.0000 & 100.00\% \\
+ & \code{group\_int2} (sym, $G{=}32$) & 22{,}585.29 & +22{,}574.58 & 35{,}778.66 & +35{,}768.48 & 8.1598 & 2.14\% \\
+ & \code{group\_nf2} (NF2, $G{=}32$) & 618.35 & +607.64 & 770.46 & +760.28 & 4.3337 & 16.63\% \\
+ & \code{chargedbits\_v0} (dipole) & 44.5958 & +33.8801 & 46.6232 & +36.4373 & 1.5632 & 46.48\% \\
+ & \code{kivi\_2bit} (ICML'24) & 12.9128 & +2.1971 & 12.4281 & +2.2422 & 0.1992 & 79.12\% \\
+ & \code{hadamard\_1d\_nf2} (abl.) & 11.7057 & +0.9900 & 11.1928 & +1.0069 & 0.0969 & 86.24\% \\
+ & \code{v2\_pure\_hurwitz} (0 VQ) & \textbf{11.5388} & \textbf{+0.8231} & \textbf{11.0226} & \textbf{+0.8367} & \textbf{0.0874} & \textbf{86.65\%} \\
+ & \code{v2\_dualaxis} (4D VQ) & 11.6183 & +0.9026 & 11.1037 & +0.9178 & 0.0907 & 86.21\% \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{\textbf{Qwen2.5-3B}\\($36\text{L},\,H_{\mathrm{kv}}{=}2$,\\bias, $D{=}128$)}}
+ & \code{fp16} ($16.0\text{ bpw}$) & 9.3976 & +0.0000 & 8.8849 & +0.0000 & 0.0000 & 100.00\% \\
+ & \code{group\_int2} (sym, $G{=}32$) & 19{,}921.72 & +19{,}912.32 & 31{,}401.12 & +31{,}392.24 & 8.3648 & 2.48\% \\
+ & \code{group\_nf2} (NF2, $G{=}32$) & 27.7772 & +18.3796 & 28.2314 & +19.3465 & 1.2669 & 52.97\% \\
+ & \code{chargedbits\_v0} (dipole) & 13.2227 & +3.8251 & 12.7894 & +3.9045 & 0.4148 & 72.86\% \\
+ & \code{kivi\_2bit} (ICML'24) & 10.9874 & +1.5898 & 10.4968 & +1.6119 & 0.1719 & 81.26\% \\
+ & \code{hadamard\_1d\_nf2} (abl.) & 10.2647 & +0.8670 & 9.7619 & +0.8771 & 0.1146 & 84.59\% \\
+ & \code{v2\_pure\_hurwitz} (0 VQ) & 10.1201 & +0.7224 & 9.6153 & +0.7304 & 0.0906 & \textbf{86.86\%} \\
+ & \code{v2\_dualaxis} (4D VQ) & \textbf{9.9876} & \textbf{+0.5900} & \textbf{9.4811} & \textbf{+0.5962} & \textbf{0.0862} & 86.68\% \\
+\midrule
+\multirow{9}{*}{\shortstack[l]{\textbf{SmolLM2-1.7B}\\(Llama, $24\text{L}$,\\$H_{\mathrm{kv}}{=}32$,\\no bias, $D{=}64$)}}
+ & \code{fp16} ($16.0\text{ bpw}$) & 9.8522 & +0.0000 & 9.1420 & +0.0000 & 0.0000 & 100.00\% \\
+ & \code{group\_int2} (sym, $G{=}32$) & 690.42 & +680.57 & 850.73 & +841.59 & 4.6265 & 10.74\% \\
+ & \code{group\_nf2} (NF2, $G{=}32$) & 23{,}133.84 & +23{,}123.99 & 36{,}033.45 & +36{,}024.31 & 8.3717 & 13.06\% \\
+ & \code{chargedbits\_v0} (dipole) & 17.8182 & +7.9660 & 17.2007 & +8.0587 & 0.6674 & 64.65\% \\
+ & \code{kivi\_2bit} (ICML'24) & 12.4094 & +2.5572 & 11.6936 & +2.5516 & 0.2921 & 75.52\% \\
+ & \code{hadamard\_1d\_nf2} (abl.) & 11.0814 & +1.2293 & 10.3636 & +1.2217 & 0.1457 & 82.53\% \\
+ & \code{v2\_pertoken} (per-tok) & 10.9486 & +1.0965 & 10.2312 & +1.0892 & 0.1273 & 84.10\% \\
+ & \code{v2\_pure\_hurwitz} (0 VQ) & 10.9752 & +1.1230 & 10.2577 & +1.1157 & 0.1272 & 84.36\% \\
+ & \code{v2\_dualaxis} (4D VQ) & \textbf{10.9360} & \textbf{+1.0838} & \textbf{10.2186} & \textbf{+1.0766} & \textbf{0.1257} & \textbf{84.67\%} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Four substantive findings emerge from Table~\ref{tab:wikitext2} and Figure~\ref{fig:ablation-ppl}:
+\begin{enumerate}
+  \item \textbf{Consistent 4D Lattice Improvement Beyond Orthogonal Rotation:} Across all four models, \code{chargedbits\_\allowbreak v2\_\allowbreak pure\_\allowbreak hurwitz} (zero VQ training) lowers next-token KL divergence relative to \emph{both} \code{KIVI-2bit} ($3.10\times$ lower on \code{0.5B}, $2.28\times$ on \code{1.5B}, $1.90\times$ on \code{3B}, $2.30\times$ on \code{SmolLM2-1.7B}) \emph{and} \code{hadamard\_\allowbreak 1d\_\allowbreak nf2\_\allowbreak dualaxis} ($4/4$ models), while raising Top-1 token agreement on $4/4$ models. On \code{Qwen2.5-3B}, \code{chargedbits\_\allowbreak v2\_\allowbreak dualaxis} reduces $\Delta\mathrm{PPL}$ (\code{c1..15}) by \textbf{$2.70\times$ vs.\ \code{KIVI-2bit}} ($+0.5962$ vs.\ $+1.6119$) and \textbf{$-32.0\%$} further beyond \code{Hadamard+1D NF2} ($+0.5962$ vs.\ $+0.8771$; \code{Pure Hurwitz} cuts $-16.7\%$ to $+0.7304$).
+  \item \textbf{Pure Algebraic Hurwitz vs.\ Synthetic Gaussian VQ Across Model Scale:} Remarkably, \code{Pure Hurwitz} outperforms synthetic-Gaussian \code{4D VQ} on the smaller \code{Qwen2.5-0.5B} ($\Delta\mathrm{PPL}$ \code{c1..15}: $+2.3056$ vs.\ $+2.9743$, $-22.5\%$; KL $0.1522$ vs.\ $0.1732$) and \code{Qwen2.5-1.5B} ($+0.8367$ vs.\ $+0.9178$, $-8.8\%$; KL $0.0874$ vs.\ $0.0907$), whereas \code{4D VQ} leads on \code{Qwen2.5-3B} ($+0.5962$ vs.\ $+0.7304$) and \code{SmolLM2-1.7B} ($+1.0766$ vs.\ $+1.1157$). We attribute this crossover to radial tail geometry: rotated finite-block activations in smaller models retain slightly heavier radial tails than ideal $\NN(0, I_4)$, which the algebraic norm-$5$ outer shell of $\HH_{256}$ covers more faithfully without over-concentrating centroids near the origin.
+  \item \textbf{Cross-Architecture Validation on Bias-Free \code{SmolLM2-1.7B}:} On Llama-architecture \code{SmolLM2-1.7B} ($H_{\mathrm{kv}} = 32$, \code{attention\_bias=False}), \code{ChargedBits-v2 DualAxis} reduces $\Delta\mathrm{PPL}$ (\code{c1..15}) by $2.37\times$ vs.\ \code{KIVI-2bit} ($+1.0766$ vs.\ $+2.5516$; KL $0.1257$ vs.\ $0.2921$) and $-11.9\%$ vs.\ \code{Hadamard+1D NF2} ($+1.2217$; KL $0.1457$). Moreover, without Qwen's channel DC biases, even \code{chargedbits\_v2\_pertoken} achieves $+1.0892$ $\Delta\mathrm{PPL}$ (KL $0.1273$), beating \code{Hadamard+1D DualAxis} without requiring per-channel Key transposition.
+  \item \textbf{Track~A ($R = 0$) Immediate Per-Token Boundary:} Under strict immediate per-token quantization with zero FP16 window (Track~A, $R = 0$), \emph{all} 2-bit methods collapse on biased \code{Qwen2.5} models (\code{chargedbits\_v2\_pertoken} full PPL: $640.09$ on \code{0.5B}, $11{,}278.29$ on \code{1.5B}, $2{,}464.26$ on \code{3B}; \code{group\_int2}: $18{,}939.71$--$102{,}976.95$; \code{group\_nf2}: $8{,}640.18$--$76{,}526.26$). This confirms that both dual-axis alignment and $R = 64$ streaming are structurally required at $2.500\text{ bpw}$ on biased keys. Conversely, on bias-free \code{SmolLM2-1.7B}, Track~A ($R = 0$) \code{chargedbits\_v2\_pertoken} stays coherent at \textbf{$20.54$ full PPL} (\code{c1..15} $= 19.05$, KL $= 0.7973$, Top-1 $= 61.29\%$), compared to $15{,}447.11$ (\code{group\_int2}), $112{,}721.85$ (\code{group\_nf2}), and $521.86$ (\code{chargedbits\_v0}).
+\end{enumerate}
+
+\FloatBarrier
+\subsection{Suite 2: 60-Trial Long-Context Exact Passkey Retrieval (1K--4K)}\label{sec:suite2}
+
+Perplexity alone can mask catastrophic loss of sparse, high-salience long-range information. Suite~2 implements a strict two-stage document-cache retrieval benchmark across $L \in \{1024, 2048, 4096\} \times 5$ needle depths $\{0.1, 0.3, 0.5, 0.7, 0.9\}$ ($15$ trials per model $= 60$ total trials). In Stage~1, the model prefills \emph{only} a WikiText-2 haystack containing an embedded 6-digit passkey and immediately compresses \textbf{$100.0\%$ of the document KV-cache to exact $2.500\text{ bpw}$ ($6.40\times$, $0$ residual tokens)} before the query is ever presented. In Stage~2, the question is appended and decoded greedily (\code{max\_new\_tokens=20}), verified for exact 6-digit match ($0$ false positives across all runs). Figure~\ref{fig:retrieval} and Table~\ref{tab:retrieval} report the complete 60-trial results and exact $L = 4{,}096$ physical memory footprints.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig3_passkey_retrieval.pdf}
+\vspace{-10pt}
+\caption{\small \textbf{60-trial long-context exact 6-digit passkey retrieval ($L \in \{1024, 2048, 4096\} \times 5$ depths).} Every compressed method packs $100.0\%$ of the document KV-cache to exact $2.500\text{ bpw}$ ($6.40\times$ vs.\ FP16, $0$ residual) prior to question arrival. \code{Group-INT2} and \code{Group-NF2} score $0/60$ ($0.0\%$); across all 60 trials, replacing 1D Lloyd--Max with 4D Hurwitz adds $+13.3$ to $+15.0$ percentage points on top of \code{Hadamard+1D NF2} and $+31.7$ to $+33.3$ points over \code{KIVI-2bit}.}\label{fig:retrieval}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{\small \textbf{Complete audited Suite~2 exact passkey retrieval across all four models} (15 trials/model; 60 total trials; $0$ false positives) and exact $L{=}4{,}096$ physical document KV-cache footprints ($1\text{ MB} = 10^6\text{ B}$). Best compressed method per column in \textbf{bold}.}\label{tab:retrieval}
+\vspace{3pt}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l r r r r r@{}}
+\toprule
+\textbf{Method ($2.500\text{ bpw}$ Doc Cache)} & \textbf{Qwen2.5-0.5B} & \textbf{Qwen2.5-1.5B} & \textbf{Qwen2.5-3B} & \textbf{SmolLM2-1.7B} & \textbf{All 4 (60)} \\
+\cmidrule(lr){2-5}
+\emph{4K KV (FP16 $\to$ 2.5 bpw, MB)} & \emph{50.3 $\to$ 7.9} & \emph{117.4 $\to$ 18.4} & \emph{151.0 $\to$ 23.6} & \emph{805.3 $\to$ 125.8} & \emph{6.40$\times$ Exact} \\
+\midrule
+\code{fp16} ($16.0\text{ bpw}$) & 15/15 (100\%) & 15/15 (100\%) & 15/15 (100\%) & 15/15 (100\%) & 60/60 (100.0\%) \\
+\code{group\_int2} / \code{group\_nf2} & 0/15 (0.0\%) & 0/15 (0.0\%) & 0/15 (0.0\%) & 0/15 (0.0\%) & 0/60 (0.0\%) \\
+\code{chargedbits\_v0} (dipole) & 0/15 (0.0\%) & 0/15 (0.0\%) & 12/15 (80.0\%) & 0/15 (0.0\%) & 12/60 (20.0\%) \\
+\code{kivi\_2bit} (ICML'24) & 1/15 (6.7\%) & \textbf{15/15 (100\%)} & 11/15 (73.3\%) & 3/15 (20.0\%) & 30/60 (50.0\%) \\
+\code{v2\_pertoken} (per-tok 4D) & 0/15 (0.0\%) & 10/15 (66.7\%) & 14/15 (93.3\%) & \textbf{15/15 (100\%)} & 39/60 (65.0\%) \\
+\code{hadamard\_1d\_nf2} (1D abl.) & 8/15 (53.3\%) & 14/15 (93.3\%) & 14/15 (93.3\%) & 5/15 (33.3\%) & 41/60 (68.3\%) \\
+\code{v2\_pure\_hurwitz} (0 VQ) & 9/15 (60.0\%) & \textbf{15/15 (100\%)} & \textbf{15/15 (100\%)} & 10/15 (66.7\%) & 49/60 (81.7\%) \\
+\code{v2\_dualaxis} (4D VQ) & \textbf{12/15 (80.0\%)} & \textbf{15/15 (100\%)} & 14/15 (93.3\%) & 9/15 (60.0\%) & \textbf{50/60 (83.3\%)} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The 60-trial passkey retrieval results reveal an even sharper separation than perplexity:
+\begin{itemize}
+  \item \textbf{Monotonic Ablation Waterfall:} Aggregate retrieval climbs cleanly from $0/60$ ($0.0\%$, \code{INT2/NF2}) and $30/60$ ($50.0\%$, \code{KIVI-2bit}) to $41/60$ ($68.3\%$, \code{Hadamard+1D NF2}, $+18.3\text{ pts}$ from rotation), then jumps another $+13.3\text{--}15.0\text{ pts}$ from the 4D Hurwitz lattice alone to \textbf{$49/60$ ($81.7\%$)} (\code{Pure Hurwitz}, hitting $15/15$ on both \code{Qwen2.5-1.5B} and \code{3B}) and \textbf{$50/60$ ($83.3\%$)} (\code{Hurwitz-4D VQ}, lifting \code{Qwen2.5-0.5B} from $1/15$ on \code{KIVI} and $8/15$ on \code{Hadamard+1D} to $12/15 = 80.0\%$).
+  \item \textbf{Bias-Free MHA Advantage on \code{SmolLM2-1.7B}:} While \code{KIVI-2bit} ($3/15 = 20.0\%$, $0\%$ at 4K) and \code{Hadamard+1D} ($5/15 = 33.3\%$, $20\%$ at 4K) struggle on 32-head MHA \code{SmolLM2-1.7B}, \code{Pure Hurwitz} doubles \code{Hadamard+1D} to $10/15$ ($66.7\%$), and \code{chargedbits\_v2\_pertoken} achieves \textbf{$15/15$ ($100.0\%$)} across 1K, 2K, and 4K while shrinking the 4K KV-cache physically from $805.3\text{ MB}$ to $125.8\text{ MB}$. On bias-free models, per-token $M_{64}$ mixing avoids cross-token interference between a sparse 6-digit needle and the surrounding 63 haystack tokens.
+\end{itemize}
+\FloatBarrier
+
+\subsection{Suite 3: Deterministic Greedy Generation (192 Tokens)}\label{sec:suite3}
+
+Suite~3 evaluates end-to-end greedy decoding (\code{max\_new\_tokens=192}) against FP16 across three diverse English prompts (\code{technical\_\allowbreak kv\_\allowbreak quantization}, \code{multistep\_\allowbreak arithmetic\_\allowbreak reasoning}, and \code{reading\_\allowbreak comprehension\_\allowbreak extraction}; prompt lengths $165\text{--}249$ tokens) under uniform \code{KIVI} Algorithm~1 streaming (\code{post\_return\_flush}, $G = 64$). Table~\ref{tab:generation} reports mean ROUGE-L F1, Token Exact Match \%, and Exact Prefix Match tokens relative to FP16.
+
+\begin{table}[htbp]
+\centering
+\caption{\small \textbf{Audited Suite~3 deterministic greedy generation fidelity} (3 English prompts, \code{max\_new\_tokens=192}), reporting mean ROUGE-L F1 / Token Exact Match \% / Exact Prefix Match tokens vs.\ FP16. See text for short-prompt effective-bpw disclosure.}\label{tab:generation}
+\vspace{3pt}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c@{}}
+\toprule
+\textbf{Model} & \code{kivi\_2bit} & \code{hadamard\_1d\_nf2} & \code{v2\_pure\_hurwitz} (0 VQ) & \code{v2\_dualaxis} (4D VQ) \\
+\midrule
+\textbf{Qwen2.5-0.5B} & 0.2802 / 5.75\% / 4.7 & 0.5466 / 13.88\% / \textbf{20.0} & 0.4735 / 15.00\% / 8.7 & \textbf{0.6385} / \textbf{17.48\%} / 12.7 \\
+\textbf{Qwen2.5-1.5B} & 0.4902 / 9.68\% / 7.0 & 0.5025 / 17.04\% / 15.0 & 0.5904 / 21.60\% / 23.0 & \textbf{0.6679} / \textbf{39.55\%} / \textbf{41.0} \\
+\textbf{Qwen2.5-3B} & 0.6058 / 22.06\% / 22.7 & \textbf{0.7421} / 25.29\% / \textbf{28.0} & 0.6411 / 17.70\% / 15.3 & 0.6908 / \textbf{34.84\%} / 27.7 \\
+\textbf{SmolLM2-1.7B} & 0.5288 / 10.44\% / 10.7 & \textbf{0.6314} / 16.20\% / 21.3 & 0.5748 / \textbf{35.99\%} / \textbf{51.7} & 0.5109 / 19.88\% / 16.3 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Short-Prompt Effective-BPW Methodological Disclosure.}
+In strict compliance with our red-team audit (\code{A01}/\code{A09}), we explicitly disclose that under \code{KIVI} Algorithm~1 streaming on short prompts ($165\text{--}249$ tokens), Token~0 is produced by the FP16 prefill pass and the trailing $< 64$-token FP16 residual buffer elevates end-of-generation \code{effective\_total\_bpw} to $3.865\text{--}4.449\text{ bpw}$ on full 192-token runs ($3.865\text{--}4.191\text{ bpw}$ on \code{Qwen2.5}) and $2.500\text{--}5.590\text{ bpw}$ on natural-EOS completions (up to $6.759\text{ bpw}$ on collapsing early-EOS baselines such as \code{group\_nf2}), converging asymptotically to exact $2.500\text{ bpw}$ ($6.40\times$) at long context as verified at $100\%$ coverage in Suite~2. Across all four models, \code{ChargedBits-v2} leads Token Exact Match over both \code{KIVI-2bit} and \code{Hadamard+1D NF2}---reaching $39.55\%$ ($41.0$ exact prefix tokens, $1.000$ ROUGE-L on reading comprehension) on \code{Qwen2.5-1.5B} and $35.99\%$ ($51.7$ exact prefix tokens) on \code{SmolLM2-1.7B}.
+\FloatBarrier
+
+% =========================================================================
+\section{Red-Team Audit, Honest Boundaries, and Limitations}\label{sec:audit}
+% =========================================================================
+
+\subsection{Independent Two-Round Red-Team Audit (\code{Builders != Breakers})}
+
+Prior to finalizing this preprint, the entire repository---source code, tests, benchmark runner, \code{ADR-0001}, \code{README.md}, and \code{benchmark\_results\_audited.json}---underwent a cold, read-only two-round adversarial audit across five attack vectors: (1)~physical byte integrity and hidden storage, (2)~precision leakage and zero-calibration provenance, (3)~experimental fairness and causality, (4)~from-scratch arithmetic recalculation of the canonical JSON, and (5)~test-suite rigor and honest mathematical attribution.
+
+Round~1 identified $0$ blocking, $4$ major (\code{A01}--\code{A04}), and $4$ minor (\code{A05}--\code{A08}) findings, plus $1$ minor prose-tightening item (\code{A09}) in Round~2. All $9/9$ findings were remediated and independently verified closed (\textbf{Final Verdict: \code{APPROVED}}, $0$ open blocking/major findings):
+\begin{itemize}
+  \item \textbf{Memory-aliasing \& injection hardening (\code{A03}):} Fixed a subtle MQA ($B{=}1, H_{\mathrm{kv}}{=}1$) residual-slice view that retained oversized \code{untyped\_\allowbreak storage()} by replacing \code{.contiguous()} with \code{.clone()}, and hardened \code{inspect\_\allowbreak live\_\allowbreak tensors()} to block $8/8$ adversarial hidden-buffer injection attacks (\code{np.\allowbreak ndarray}, \code{bytes}, \code{bytearray}, \code{memoryview}, \code{array.\allowbreak array}, aliased views, nested dicts).
+  \item \textbf{Ablation \& cold-start transparency (\code{A01}, \code{A02}, \code{A04}, \code{A09}):} Extended \code{chargedbits\_\allowbreak v2\_\allowbreak pure\_\allowbreak hurwitz} across all suites, added dedicated \code{c1..15} compressed-chunks-only metrics alongside \code{c0..15}, expanded Suite~3 to $192$ tokens with exact effective-bpw ranges, and added \code{hadamard\_\allowbreak 1d\_\allowbreak nf2\_\allowbreak dualaxis} plus \code{SmolLM2-1.7B} cross-architecture validation.
+  \item \textbf{Zero-calibration \& arithmetic verification (\code{A05}--\code{A08}):} Independent in-memory regeneration of the Hurwitz-4D VQ codebook (\code{generate\_\allowbreak hurwitz\_\allowbreak 4d\_\allowbreak vq\_\allowbreak codebook()}) matched \code{codebook\_\allowbreak hurwitz4d.npy} bit-for-bit ($\max |\Delta| = 0.0$), from-scratch recalculation of \code{benchmark\_\allowbreak results\_\allowbreak audited.json} yielded $0$ discrepancies, and a Window-0 diagnostic control on \code{Qwen2.5-0.5B} ($\text{FP16} = 9.252$) verified that \emph{every} per-token 2-bit variant collapses (\code{group\_int2}: $16{,}952.95$; clipped-0.7 INT2: $2{,}329.08$; per-token asym INT2 $G{=}64$: $1{,}127.20$; \code{group\_nf2}: $211.38$; ternary $\{-a,0,+a\}$: $125.96$) while dual-axis methods remain stable (\code{kivi\_2bit}: $15.92$; \code{v2\_dualaxis}: $12.28$; \code{v2\_pure\_hurwitz}: $11.44$). All $167$ \code{pytest} + \code{Hypothesis} tests pass with $0$ warnings under \code{-W~error::\allowbreak FutureWarning} \code{-W~error::\allowbreak UserWarning}.
+\end{itemize}
+
+\subsection{Explicit Systems Boundaries and Limitations}
+
+\begin{enumerate}
+  \item \textbf{At-Rest vs.\ Peak KV RAM ($6.40\times$ vs.\ $\approx 5.4\times$):} At rest, compressed KV tensors occupy exactly $15.625\%$ of FP16 memory ($6.40\times$). During a forward pass in pure PyTorch, unpacking the single active layer out of $36$ layers (\code{Qwen2.5-3B}) temporarily adds $(1 - 1/6.4)/36 = 2.34\%$ of total FP16 KV memory, yielding $1 / (0.15625 + 0.02344) \approx 5.57\times$ (conservatively $\approx 5.4\times$ accounting for transient concatenation buffers during attention). True $6.40\times$ peak memory requires fused on-the-fly dequantization.
+  \item \textbf{Pure-PyTorch Decode Throughput Awaits Fused Kernels:} On chunked WikiText-2 streaming, pure-PyTorch \code{ChargedBits-v2 DualAxis} achieves $76.5\%$ of FP16 throughput on \code{Qwen2.5-3B} ($279.7$ vs.\ $365.5\text{ tok/s}$), $71.4\%$ on \code{Qwen2.5-1.5B} ($475.1$ vs.\ $665.6\text{ tok/s}$), $67.1\%$ on \code{Qwen2.5-0.5B} ($1{,}019.2$ vs.\ $1{,}519.1\text{ tok/s}$), and $29.8\%$ on 32-head \code{SmolLM2-1.7B} ($182.1$ vs.\ $611.5\text{ tok/s}$, where $16\times$ more KV heads amplify Python/MPS pack--unpack launch overhead). On single-token autoregressive decode, unpacking all past chunks per step is memory-bandwidth suboptimal compared to FP16 until a fused Metal/MLX or CUDA/Triton \code{Q @ K\_quant\textsuperscript{T}} kernel directly performs the $256 \times 4$ codebook lookup and fast $O(64 \log 64)$ Walsh--Hadamard butterfly in registers/shared memory. Because $M_{64}$ is orthogonal, note that in Per-Token mode $q^\top (M_{64}^\top \hat{z} + \mu \mathbf{1}) = (M_{64} q)^\top \hat{z} + \mu (q^\top \mathbf{1})$ allows rotating the query once per head rather than inverse-rotating every cached Key.
+  \item \textbf{Model Scale and Context Horizon:} Our audited study covers 0.5B--3B models up to $L = 4{,}096$ on a $24\text{ GB}$ Apple M4 laptop. Evaluating 7B--70B models at 32K--128K contexts, as well as comparing 4D $D_4$ ($256$-entry LUT, $4\text{ KiB}$) against 8D $E_8$ lattice quantization~\cite{Tseng2024QuIPSharp} under identical physical byte budgets, remains direct future work.
+  \item \textbf{Biased-Key Track~A ($R = 0$) Requirement:} On models with large \code{k\_proj} biases (\code{Qwen2.5}), $2.500\text{ bpw}$ quantization requires dual-axis centering plus a local $R = 64$ streaming window; immediate $R = 0$ per-token compression remains viable only on bias-free architectures such as \code{SmolLM2-1.7B}.
+\end{enumerate}
+
+% =========================================================================
+\section{Related Work}\label{sec:related}
+% =========================================================================
+
+\paragraph{KV-Cache Quantization.}
+\code{KIVI}~\cite{Liu2024KIVI} established the asymmetric per-channel Key / per-token Value axis layout and streaming residual buffer ($R$) that enable 2-bit zero-shot KV compression without calibration data. \code{ChargedBits-v2} adopts the exact same dual-axis streaming contract and $2.500\text{ bpw}$ byte budget, replacing KIVI's outlier-sensitive uniform min-max grid with incoherent orthogonal mixing, 4D Hurwitz-lattice quantization, and two-step zero-shrinkage shape-gain scaling. Unlike calibration-dependent methods that fit per-channel sensitivity or non-uniform quantiles on held-out text, our entire codec---including both the pure algebraic $\HH_{256}$ codebook and its synthetic $\NN(0, I_4)$ VQ refinement---is $100\%$ calibration-free.
+
+\paragraph{Incoherent Rotations and Lattice Vector Quantization.}
+Orthogonal Hadamard rotations for outlier suppression in LLM quantization were popularized by \code{QuaRot}~\cite{Ashkboos2024QuaRot} (for 4-bit weights, activations, and KV caches) and \code{QuIP\#}~\cite{Tseng2024QuIPSharp} (which pairs randomized Hadamard incoherence with 8-dimensional $E_8$ lattice vector quantization for 2-bit \emph{weights} using Hessian-guided LDLQ). \code{ChargedBits-v2} brings zero-calibration lattice quantization directly to \emph{dynamic online KV-caches} in 4 dimensions via the $D_4$ Hurwitz quaternion lattice, whose $256$-centroid codebook fits in just $4\text{ KiB}$ of L1 cache (1 byte per 4-tuple, zero bit-unaligned shifts) and requires zero Hessian statistics. Our \code{hadamard\_1d\_nf2\_dualaxis} ablation directly bridges \code{QuaRot}-style 1D scalar quantization and 4D lattice VQ, quantifying the exact marginal contribution of the $D_4$ lattice at $2.500\text{ bpw}$. Classical 1D Lloyd--Max~\cite{Max1960,Lloyd1982}, NormalFloat~\cite{Dettmers2023QLoRA}, and Conway--Sloane sphere-packing theory~\cite{ConwaySloane1999} provide the distortion benchmarks against which our 4D codebooks are verified.
+
+% =========================================================================
+\section{Conclusion and Reproducibility}\label{sec:conclusion}
+% =========================================================================
+
+We presented \code{ChargedBits-v2}, an unconditional, zero-calibration, byte-exact $2.500\text{ bpw}$ ($6.40\times$ vs.\ FP16) physical KV-cache compressor grounded in the 4D Hurwitz integer quaternion lattice ($D_4$). Starting from an honest diagnosis of our initial \code{v0} dipole failure on biased \code{Qwen2.5} keys, we demonstrated across four real LLMs and two distinct Transformer architectures that composing dual-axis centering, zero-parameter coprime-signed Hadamard mixing $M_{64}$, 256-state Hurwitz-4D lattice coding, and two-step zero-shrinkage shape-gain projection delivers substantial gains over both \code{KIVI-2bit} and a controlled \code{Hadamard+1D NF2} ablation---cutting \code{Qwen2.5-3B} WikiText-2 $\Delta\mathrm{PPL}$ by $2.70\times$ vs.\ \code{KIVI-2bit} ($-32.0\%$ vs.\ \code{Hadamard+1D}), improving 60-trial 1K--4K exact passkey retrieval from $50.0\%$ (\code{KIVI}) and $68.3\%$ (\code{Hadamard+1D}) to $81.7\%$ (\code{Pure Hurwitz}, zero VQ training) and $83.3\%$ (\code{Hurwitz-4D VQ}), and achieving $15/15$ ($100.0\%$) retrieval on bias-free \code{SmolLM2-1.7B} while compressing its 4K KV-cache from $805.3\text{ MB}$ to $125.8\text{ MB}$.
+
+\paragraph{Artifacts and Exact Reproducibility.}
+All MIT-licensed source code, formal tests, audit logs, interactive 60-trial explorer, and deterministic figure scripts are openly hosted at
+\href{https://github.com/redcpp/hurwitz-kv-chargedbits}{\code{github.com/\allowbreak redcpp/\allowbreak hurwitz-\allowbreak kv-\allowbreak chargedbits}} and
+\href{https://huggingface.co/spaces/redcpp/hurwitz-kv-chargedbits}{\code{huggingface.co/\allowbreak spaces/\allowbreak redcpp/\allowbreak hurwitz-\allowbreak kv-\allowbreak chargedbits}}. Every result and vector figure reproduces directly from the frozen repository:
+\begin{itemize}
+  \item \code{uv run pytest -v -W~error::FutureWarning -W~error::UserWarning} ($167/167$ tests pass, $0$ warnings);
+  \item \code{uv run python scripts/run\_all\_benchmarks.py} (reproduces the \code{Qwen2.5} scaling curve);
+  \item \code{uv run python scripts/run\_ablation\_and\_cross\_arch.py -{}-stage smollm2} (adds \code{SmolLM2-1.7B} and updates \code{results/benchmark\_results\_audited.json});
+  \item \code{python3 paper/generate\_figures.py} (regenerates Figures~\ref{fig:architecture}--\ref{fig:retrieval} directly from the audited JSON with zero hardcoded benchmark numbers).
+\end{itemize}
+
+\begin{thebibliography}{11}
+\footnotesize
+\setlength{\itemsep}{1.5pt}
+
+\bibitem{Hurwitz1896}
+A.~Hurwitz,
+``\"Uber die Zahlentheorie der Quaternionen,''
+\emph{Nachrichten von der K\"oniglichen Gesellschaft der Wissenschaften zu G\"ottingen, Mathematisch-Physikalische Klasse}, pp.~313--340, 1896.
+
+\bibitem{Max1960}
+J.~Max,
+``Quantizing for minimum distortion,''
+\emph{IRE Transactions on Information Theory}, vol.~6, no.~1, pp.~7--12, 1960.
+
+\bibitem{Lloyd1982}
+S.~P. Lloyd,
+``Least squares quantization in PCM,''
+\emph{IEEE Transactions on Information Theory}, vol.~28, no.~2, pp.~129--137, 1982.
+
+\bibitem{ConwaySloane1999}
+J.~H. Conway and N.~J.~A. Sloane,
+\emph{Sphere Packings, Lattices and Groups}, 3rd~ed.,
+Grundlehren der mathematischen Wissenschaften, vol.~290, Springer-Verlag, New York, 1999.
+
+\bibitem{Dettmers2023QLoRA}
+T.~Dettmers, A.~Pagnoni, A.~Holtzman, and L.~Zettlemoyer,
+``QLoRA: Efficient finetuning of quantized LLMs,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~36, pp.~10088--10115, 2023.
+
+\bibitem{Liu2024KIVI}
+Z.~Liu, J.~Yuan, H.~Jin, S.~Zhong, Z.~Xu, V.~Braverman, B.~Chen, and X.~Hu,
+``KIVI: A tuning-free asymmetric 2bit quantization for KV cache,''
+in \emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}, vol.~235 of \emph{PMLR}, pp.~32332--32344, 2024.
+
+\bibitem{Ashkboos2024QuaRot}
+S.~Ashkboos, A.~Mohtashami, M.~L. Croci, B.~Li, P.~Cameron, M.~Jaggi, D.~Alistarh, T.~Hoefler, and J.~Hensman,
+``QuaRot: Outlier-free 4-bit inference in rotated LLMs,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~37, pp.~100213--100240, 2024.
+
+\bibitem{Tseng2024QuIPSharp}
+A.~Tseng, J.~Chee, Q.~Sun, V.~Kuleshov, and C.~De~Sa,
+``QuIP\#: Even better LLM quantization with Hadamard incoherence and lattice codebooks,''
+in \emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}, vol.~235 of \emph{PMLR}, pp.~48630--48656, 2024.
+
+\bibitem{Qwen2025}
+Qwen Team,
+``Qwen2.5 Technical Report,''
+arXiv preprint arXiv:2412.15115, 2024.
+
+\bibitem{SmolLM2025}
+L.~Ben~Allal, A.~Lozhkov, E.~Bakouch, G.~M. Bl\'azquez, G.~Penedo, L.~Tunstall, A.~Marafioti, H.~Kydl\'i\v{c}ek, A.~P. Lajar\'in, V.~Srivastav, J.~Lochner, C.~Fahlgren, X.-S. Nguyen, C.~Fourrier, B.~Burtenshaw, H.~Larcher, H.~Zhao, C.~Zakka, M.~Morlon, C.~Raffel, L.~von~Werra, and T.~Wolf,
+``SmolLM2: When Smol Goes Big---Data-Centric Training of a Small Language Model,''
+arXiv preprint arXiv:2502.02737, 2025.
+
+\bibitem{gln2026}
+\code{constantterm},
+``\code{gln}: Lean~4 formalization corpus (\code{GaussianModel/\allowbreak Foundations/\allowbreak ChargedBits} and \code{Statement/\allowbreak Poisson.lean}),''
+GitHub repository, \url{https://github.com/constantterm/gln}, 2026.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+title: "Hurwitz-4D Quaternion Lattice Physical KV-Cache Compression at Exact 2.500 Bits per Element"
+message: "If you use this software, audited benchmarks, or preprint in your work, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Anaya-Mancilla"
+    given-names: "Diego Said"
+    website: "https://diegosaid.com"
+version: "0.2.0"
+date-released: "2026-12-31"
+license: "MIT"
+repository-code: "https://github.com/redcpp/hurwitz-kv-chargedbits"
+url: "https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf"
+abstract: >-
+  Unconditional, zero-calibration, byte-exact 2.500 bits/element (20 bytes per
+  64 elements; 6.40x vs. FP16) physical KV-cache compression using the 4D Hurwitz
+  integer quaternion lattice (D4), dual-axis equipotential centering, coprime-signed
+  Walsh-Hadamard mixing, and two-step zero-shrinkage Euclidean shape-gain projection.
+  Evaluated in real PyTorch/MPS uint8+float16 physical storage across Qwen2.5-Instruct
+  (0.5B, 1.5B, 3B) and Llama-family SmolLM2-1.7B-Instruct with controlled Hadamard+1D
+  ablations, 60-trial 1K-4K exact passkey retrieval, 167 formal tests, and a two-round
+  red-team audit.
+keywords:
+  - KV-cache compression
+  - Hurwitz quaternion lattice
+  - D4 lattice
+  - vector quantization
+  - Hadamard rotation
+  - Large Language Models
+  - long-context inference
+  - KIVI
+  - PyTorch
+preferred-citation:
+  type: report
+  title: "Hurwitz-4D Quaternion Lattice Physical KV-Cache Compression at Exact 2.500 Bits per Element: Zero-Calibration Architecture, Controlled Rotation-vs.-Lattice Ablations, and Byte-Audited Evaluation Across Four Real LLMs"
+  authors:
+    - family-names: "Anaya-Mancilla"
+      given-names: "Diego Said"
+      website: "https://diegosaid.com"
+  institution:
+    name: "Independent Research"
+  year: 2026
+  month: 12
+  date-published: "2026-12-31"
+  url: "https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf"
+  notes: "Standalone English preprint (13 pages); source repository https://github.com/redcpp/hurwitz-kv-chargedbits"

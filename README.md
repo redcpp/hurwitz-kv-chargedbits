@@ -1,6 +1,6 @@
 # Hurwitz-4D Physical KV-Cache Compression (`ChargedBits-v2`)
 
-**[Interactive Hugging Face Space (60-Trial Explorer + Live 2.500 bpw Lab)](https://huggingface.co/spaces/redcpp/hurwitz-kv-chargedbits)** · **[Red-Team Audit (`APPROVED`)](audit/RED_TEAM_AUDIT.md)** · **[ADR-0001](docs/decisions/0001-supersede-chargedbits-v2-hurwitz4d.md)**
+**[Preprint PDF](paper/hurwitz_4d_kv_cache_preprint.pdf)** · **[Interactive Hugging Face Space (60-Trial Explorer + Live 2.500 bpw Lab)](https://huggingface.co/spaces/redcpp/hurwitz-kv-chargedbits)** · **[Red-Team Audit (`APPROVED`)](audit/RED_TEAM_AUDIT.md)** · **[ADR-0001](docs/decisions/0001-supersede-chargedbits-v2-hurwitz4d.md)**
 
 Unconditional, zero-shot, byte-exact **`2.500 bits/element` (`6.40×` KV-cache memory compression vs. FP16)** across the **`Qwen2.5-Instruct` scaling curve (`0.5B`, `1.5B`, `3B`)** and a cross-architecture **Llama-family control (`HuggingFaceTB/SmolLM2-1.7B-Instruct`, `attention_bias=False`, 32 MHA KV heads)** on Apple Silicon (`MPS`, `float16`).
 
@@ -21,7 +21,7 @@ Evaluated against canonical same-budget (`2.500 bpw`) baselines: **`Group-INT2`*
      - `Group-INT2` / `Group-NF2`: **`0/60` (`0.0%`)**
      - `KIVI-2bit` (ICML 2024): **`30/60` (`50.0%`)**
      - `+ Hadamard + Centering + W.proj (1D NF2)`: **`41/60` (`68.3%`)** (`+18.3 pts` over KIVI)
-     - **`+ 4D Hurwitz Pure Algebraic Lattice (0 VQ training)`**: **`49/60` (`81.7%`)** (`+13.4 pts` on top of Hadamard-1D, `+31.7 pts` over KIVI — including **`15/15` on `Qwen2.5-1.5B` and `15/15` on `Qwen2.5-3B`**)
+     - **`+ 4D Hurwitz Pure Algebraic Lattice (0 VQ training)`**: **`49/60` (`81.7%`)** (`+13.3 pts` on top of Hadamard-1D, `+31.7 pts` over KIVI — including **`15/15` on `Qwen2.5-1.5B` and `15/15` on `Qwen2.5-3B`**)
      - **`+ 4D Hurwitz-Seeded VQ (DualAxis)`**: **`50/60` (`83.3%`)** (`+15.0 pts` on top of Hadamard-1D, `+33.3 pts` over KIVI)
    - On **WikiText-2 Next-Token KL Divergence (`chunks 1..15`)**, `ChargedBits-v2 Pure Hurwitz` beats **both** `KIVI-2bit` (`1.90×–3.10×` lower KL) **and** `Hadamard + 1D NF2` on **4/4 models**. On `Qwen2.5-3B`, `ChargedBits-v2 DualAxis` cuts `ΔPPL` by **`2.70×` vs. `KIVI-2bit`** (`+0.596` vs. `+1.612`) and **`-32.0%` further on top of `Hadamard + 1D NF2`** (`+0.596` vs. `+0.877`).
 2. **Cross-Architecture Validation (`SmolLM2-1.7B-Instruct`, Llama Architecture, `attention_bias=False`, 32 MHA KV Heads):**
@@ -38,7 +38,7 @@ Evaluated against canonical same-budget (`2.500 bpw`) baselines: **`Group-INT2`*
   1. **Dual-Axis Equipotential Centering ($\mu \in \mathrm{FP16}$, `2 B`):** Per-channel Keys (`G=64` along tokens) and per-token Values (`G=64` along `head_dim`), removing channel DC bias.
   2. **Zero-Parameter Incoherent Orthogonal Mixing ($M_{64} = H_{64}\,D_s\,P_{\text{move\_q}}$):** Normalized Walsh-Hadamard $H_{64}$ composed with coprime wire permutation `move_q` ($\gcd(37,64)=1$) and deterministic balanced SplitMix64 signs $D_s$ ($M_{64}^T M_{64} = I_{64}$), eliminating RoPE sinusoidal resonance and driving empirical block kurtosis from `4–10+` down to `2.67–2.90 <= 3.0`.
   3. **4D Hurwitz-Lattice 256-State Quantization (`16 B uint8` = `2.000 bpw`):** Encodes 16 4-tuples per 64-element block into 1 byte each using either:
-     - **`chargedbits_v2_pure_hurwitz`:** Pure algebraic 256-point union of closed Hurwitz quaternion orbits (`24` norm-1 + `24` norm-2 + `96` norm-3 + `16` norm-4 corners + `96` norm-5 half-integer) with 1 frozen analytical scalar (`α = 1.1422382165`), **zero VQ training** (`0.10497` out-of-sample $\mathcal{N}(0,I_4)$ MSE vs. exact analytical 1D Lloyd-Max `0.11748`, `-10.6%`).
+     - **`chargedbits_v2_pure_hurwitz`:** Pure algebraic 256-point union of five $B_4$-invariant Hurwitz quaternion shells/sub-shells (`24` norm-1 + `24` norm-2 + `96` norm-3 + `16` norm-4 corners + `96` norm-5 half-integer) with 1 frozen analytical scalar (`α = 1.1422382165`), **zero VQ training** (`0.10497` out-of-sample $\mathcal{N}(0,I_4)$ MSE vs. exact analytical 1D Lloyd-Max `0.11748`, `-10.6%`).
      - **`chargedbits_v2_dualaxis`:** Same 256-point Hurwitz lattice refined via Lloyd-Max exclusively on synthetic isotropic $\mathcal{N}(0, I_4)$ (**zero LLM or WikiText data**, `0.09721` out-of-sample 1M-draw MSE, **`-17.25%`** vs. exact 1D Lloyd-Max).
      - Each `uint8` byte passes through the reversible 4-bit Toffoli/CNOT nibble bijection $\Gamma = \gamma \otimes \gamma \in S_{256}$ (`ht(graph γ) = 0`, Shannon entropy drift $|\Delta H| < 10^{-14}$ bits). *(Honest attribution: $\Gamma$ is an exact entropy-preserving algebraic isomorphism on code indices and does not itself reduce MSE; accuracy gains come from dual-axis centering, orthogonal mixing, 4D Hurwitz sphere packing, and shape-gain scaling.)*
   4. **Euclidean Shape-Gain Scale Projection ($\xi \in \mathrm{FP16}$, `2 B`):** 2-step alternating orthogonal projection $\xi = \langle z, \hat{c}\rangle / \|\hat{c}\|_2^2$ (conceptually inspired by `W.proj`, guaranteeing $\langle z - \xi\hat{c}, \xi\hat{c}\rangle = 0$ prior to FP16 rounding).
@@ -129,7 +129,7 @@ Two-Stage Document-Cache Serving: Stage 1 prefills **only** the `L`-token WikiTe
 | **Qwen2.5-3B** | 0.6058 / 22.1% | **0.7421** / 25.3% | 0.6411 / 17.7% | 0.6908 / **34.8%** |
 | **SmolLM2-1.7B** | 0.5288 / 10.4% | **0.6314** / 16.2% | 0.5748 / **36.0%** (prefix `51.7` tok) | 0.5109 / 19.9% |
 
-*Methodological disclosure:* Suite 3 uses KIVI Algorithm 1 streaming (`post_return_flush`, `group_size=64`) uniformly across all compressed methods. On short prompts (`165–248` tokens), Token 0 is produced by the FP16 prefill pass and the trailing `<64`-token residual buffer puts end-of-generation `effective_total_bpw` at `3.865–4.191 bpw` on full 192-token runs and `2.500–5.590 bpw` on natural-EOS completions (up to `6.759 bpw` on early-EOS collapsing baselines), converging asymptotically to `2.500 bpw` (`6.40×`) at long context as verified in Suite 2.
+*Methodological disclosure:* Suite 3 uses KIVI Algorithm 1 streaming (`post_return_flush`, `group_size=64`) uniformly across all compressed methods. On short prompts (`165–249` tokens), Token 0 is produced by the FP16 prefill pass and the trailing `<64`-token residual buffer puts end-of-generation `effective_total_bpw` at `3.865–4.449 bpw` on full 192-token runs (`3.865–4.191 bpw` on `Qwen2.5`) and `2.500–5.590 bpw` on natural-EOS completions (up to `6.759 bpw` on early-EOS collapsing baselines), converging asymptotically to `2.500 bpw` (`6.40×`) at long context as verified in Suite 2.
 
 ---
 
@@ -149,8 +149,26 @@ uv run python scripts/run_ablation_and_cross_arch.py --stage smollm2
 
 # 4. Regenerate all SVG charts directly from the audited JSON
 uv run python scripts/generate_charts.py
+
+# 5. Regenerate preprint vector PDF figures directly from the audited JSON
+python3 paper/generate_figures.py
+```
+
+## Citation
+
+If you use this software, audited benchmarks, or the standalone preprint ([`paper/hurwitz_4d_kv_cache_preprint.pdf`](paper/hurwitz_4d_kv_cache_preprint.pdf), also mirrored at [`diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf`](https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf)), please cite via [`CITATION.cff`](CITATION.cff) or the following BibTeX entry:
+
+```bibtex
+@misc{anaya2026hurwitz4dkv,
+  author       = {Anaya-Mancilla, Diego Said},
+  title        = {Hurwitz-4D Quaternion Lattice Physical KV-Cache Compression at Exact 2.500 Bits per Element},
+  year         = {2026},
+  month        = dec,
+  url          = {https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf},
+  howpublished = {Preprint and MIT-licensed software repository, \url{https://github.com/redcpp/hurwitz-kv-chargedbits}}
+}
 ```
 
 ## License
 
-MIT License — Copyright (c) 2026 Diego Said Anaya ([diegosaid.com](https://diegosaid.com)).
+MIT License — Copyright (c) 2026 Diego Said Anaya-Mancilla ([diegosaid.com](https://diegosaid.com)).
