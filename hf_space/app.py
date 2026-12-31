@@ -641,7 +641,7 @@ def build_demo() -> gr.Blocks:
 
 Live **ZeroGPU (`float16` CUDA)** benchmark for unconditional, zero-shot, byte-exact **physical KV-cache compression** (`torch.uint8` packed codes + `torch.float16` metadata, zero hidden FP32/FP16 historical tensors) using 4D Hurwitz integer quaternion lattices ($D_4$) and incoherent Walsh-Hadamard mixing — compared against **`KIVI-2bit`** (ICML 2024) and a controlled **`Hadamard + 1D NF2`** ablation at identical `2.500 bpw`.
 
-**[GitHub Repo (MIT, 167 Tests)](https://github.com/redcpp/hurwitz-kv-chargedbits)** · **[Red-Team Audit (`APPROVED`)](https://github.com/redcpp/hurwitz-kv-chargedbits/blob/main/audit/RED_TEAM_AUDIT.md)** · **[diegosaid.com](https://diegosaid.com)**
+**[Preprint PDF (13p)](https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf)** · **[GitHub Repo (MIT, 167 Tests)](https://github.com/redcpp/hurwitz-kv-chargedbits)** · **[Red-Team Audit (`APPROVED`)](https://github.com/redcpp/hurwitz-kv-chargedbits/blob/main/audit/RED_TEAM_AUDIT.md)** · **[diegosaid.com](https://diegosaid.com)**
 
 > *Tip:* Live tabs run on **Hugging Face ZeroGPU** (sign in with a free HF account for higher daily GPU quota). Tabs 3 & 4 browse all 60 pre-audited trials and 4-model charts instantaneously with zero GPU usage. Reference PyTorch storage proves exact RAM budget and numerical fidelity; a fused Triton/Metal attention kernel is the next step for decode speedup.
             """
@@ -746,7 +746,7 @@ All canonical benchmarks executed on Apple M4 MPS (`float16`, `torch 2.16.0`, `t
 - **Long-Context Passkey Retrieval (`1K–4K`, 60 total trials across 4 models):**
   `FP16` **100.0% (60/60)** · `ChargedBits-v2 Hurwitz-4D VQ` **83.3% (50/60)** · `ChargedBits-v2 Pure Hurwitz (0 VQ)` **81.7% (49/60)** · `Hadamard + 1D NF2 (ablation)` **68.3% (41/60)** · `KIVI-2bit (ICML'24)` **50.0% (30/60)** · `Group-INT2` / `Group-NF2` **0.0% (0/60)**.
 - **Cross-Architecture Proof (`SmolLM2-1.7B`, Llama, `attention_bias=False`, 32 MHA KV heads, `805.3 MB → 125.8 MB` at 4K):**
-  `ChargedBits-v2` cuts WikiText-2 `c1..15` `ΔPPL` by `2.36×` vs. `KIVI-2bit` and `-11.8%` further on top of `Hadamard + 1D NF2`; on 1K–4K retrieval, `Pure Hurwitz` scores `10/15 (66.7%)` and `PerToken Hurwitz-4D` hits `15/15 (100%)` vs. `KIVI` `3/15 (20.0%)` and `Hadamard + 1D` `5/15 (33.3%)`.
+  `ChargedBits-v2` cuts WikiText-2 `c1..15` `ΔPPL` by `2.37×` vs. `KIVI-2bit` and `-11.9%` further on top of `Hadamard + 1D NF2`; on 1K–4K retrieval, `Pure Hurwitz` scores `10/15 (66.7%)` and `PerToken Hurwitz-4D` hits `15/15 (100%)` vs. `KIVI` `3/15 (20.0%)` and `Hadamard + 1D` `5/15 (33.3%)`.
                     """
                 )
                 hero_img = APP_DIR / "assets" / "x_hero_card.png"

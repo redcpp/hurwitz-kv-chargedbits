@@ -23,6 +23,7 @@ Live ZeroGPU interactive benchmark and reference explorer for unconditional, zer
 
 Run live inference on **`Qwen2.5-0.5B / 1.5B / 3B-Instruct`** and **`SmolLM2-1.7B-Instruct`** (Llama family, 32 MHA KV heads, `attention_bias=False`) against **`KIVI-2bit`** (ICML 2024) and a controlled **`Hadamard + 1D NF2`** ablation at identical physical RAM budgets.
 
+- **Technical Preprint (13-page PDF):** [diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf](https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf)
 - **GitHub Repository (MIT, 167 pytest+Hypothesis tests):** [redcpp/hurwitz-kv-chargedbits](https://github.com/redcpp/hurwitz-kv-chargedbits)
 - **Independent Red-Team Audit (`APPROVED`):** [audit/RED_TEAM_AUDIT.md](https://github.com/redcpp/hurwitz-kv-chargedbits/blob/main/audit/RED_TEAM_AUDIT.md)
-- **Author:** Diego A ([diegosaid.com](https://diegosaid.com))
+- **Author:** Diego Said Anaya-Mancilla ([diegosaid.com](https://diegosaid.com))
