@@ -30,7 +30,7 @@
 <circle cx="32.0" cy="156.0" r="7.5" fill="#1D4ED8"/>
 <text x="32.0" y="159.2" text-anchor="middle" font-size="8.2" font-weight="700" fill="#FFFFFF">3</text>
 <text x="44.0" y="157.0" font-size="8.3" font-weight="700" fill="#0F172A">4D Hurwitz D₄ 256-State Lattice  +  Γ ∈ S₂₅₆</text>
-<text x="44.0" y="171.5" font-size="7.3" fill="#475569">16 × 4-tuples ∈ ℝ⁴ → 16 B uint8 (Pure 5-orbit / N(0,I₄) VQ) · ΔH = 0</text>
+<text x="44.0" y="171.5" font-size="7.3" fill="#475569">16 × 4-tuples ∈ ℝ⁴ → 16 B uint8 (Pure 5-shell / N(0,I₄) VQ) · ΔH = 0</text>
 <rect x="281.0" y="147.5" width="68.0" height="14.5" rx="3" fill="#DBEAFE"/>
 <text x="315.0" y="157.7" text-anchor="middle" font-size="7.0" font-weight="700" fill="#1E40AF">codes · 16 B</text>
 <line x1="185.0" y1="182.0" x2="185.0" y2="187.0" stroke="#64748B" stroke-width="1.2"/>

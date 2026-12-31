@@ -3,11 +3,11 @@ title: "Hurwitz-4D Quaternion Lattice Physical KV-Cache Compression at Exact 2.5
 message: "If you use this software, audited benchmarks, or preprint in your work, please cite it using the metadata below."
 type: software
 authors:
-  - family-names: "Anaya"
+  - family-names: "Anaya-Mancilla"
     given-names: "Diego Said"
     website: "https://diegosaid.com"
 version: "0.2.0"
-date-released: "2026-12-30"
+date-released: "2026-12-31"
 license: "MIT"
 repository-code: "https://github.com/redcpp/hurwitz-kv-chargedbits"
 url: "https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf"
@@ -34,11 +34,13 @@ preferred-citation:
   type: report
   title: "Hurwitz-4D Quaternion Lattice Physical KV-Cache Compression at Exact 2.500 Bits per Element: Zero-Calibration Architecture, Controlled Rotation-vs.-Lattice Ablations, and Byte-Audited Evaluation Across Four Real LLMs"
   authors:
-    - family-names: "Anaya"
+    - family-names: "Anaya-Mancilla"
       given-names: "Diego Said"
       website: "https://diegosaid.com"
+  institution:
+    name: "Independent Research"
   year: 2026
   month: 12
-  date-published: "2026-12-30"
+  date-published: "2026-12-31"
   url: "https://diegosaid.com/papers/hurwitz-4d-kv-cache-2026.pdf"
-  notes: "Standalone English preprint (12 pages); source repository https://github.com/redcpp/hurwitz-kv-chargedbits"
+  notes: "Standalone English preprint (13 pages); source repository https://github.com/redcpp/hurwitz-kv-chargedbits"

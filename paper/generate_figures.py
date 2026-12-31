@@ -177,7 +177,7 @@ def build_fig1_architecture(
         {
             "num": "3",
             "title": "4D Hurwitz D₄ 256-State Lattice  +  Γ ∈ S₂₅₆",
-            "desc": "16 × 4-tuples ∈ ℝ⁴ → 16 B uint8 (Pure 5-orbit / N(0,I₄) VQ) · ΔH = 0",
+            "desc": "16 × 4-tuples ∈ ℝ⁴ → 16 B uint8 (Pure 5-shell / N(0,I₄) VQ) · ΔH = 0",
             "badge": "codes · 16 B",
             "col": COL_VQ,
             "badge_bg": "#DBEAFE",

@@ -5,7 +5,7 @@ description = "Unconditional, byte-exact 2.500 bpw (6.40x vs FP16) Hurwitz-4D qu
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [
-    { name = "Diego Said Anaya" }
+    { name = "Diego Said Anaya-Mancilla" }
 ]
 requires-python = ">=3.12"
 dependencies = [
